@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VittaBodha — Loan Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+         GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "REMOVED",
+  authDomain: "loan-rejection-system-6731.firebaseapp.com",
+  projectId: "loan-rejection-system-6731",
+  storageBucket: "loan-rejection-system-6731.firebasestorage.app",
+  messagingSenderId: "63262901063",
+  appId: "1:63262901063:web:de5dd07146e613eb22c262",
+  measurementId: "G-DZFZ2HTSZJ"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const googleProvider = new GoogleAuthProvider();
+
+window._auth = auth;
+window._signIn = (email, pw) => signInWithEmailAndPassword(auth, email, pw);
+window._signUp = (email, pw) => createUserWithEmailAndPassword(auth, email, pw);
+window._googleSignIn = () => signInWithPopup(auth, googleProvider);
+window._signOut = () => signOut(auth);
+
+onAuthStateChanged(auth, user => {
+  if (user) {
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display = 'block';
+    document.getElementById('user-email').textContent = user.email || user.displayName || 'User';
+  } else {
+    document.getElementById('auth-screen').style.display = 'flex';
+    document.getElementById('app-screen').style.display = 'none';
+  }
+});
+</script>
+
+<style>
+:root {
+  --bg:       #0a0d14;
+  --surface:  #111622;
+  --card:     #161d2e;
+  --border:   #1e2a40;
+  --accent:   #6c4de6;
+  --accent2:  #c94fba;
+  --success:  #22d17a;
+  --danger:   #f04e5e;
+  --warn:     #f0a93e;
+  --text:     #e8ecf5;
+  --muted:    #6a7591;
+  --glow:     rgba(108,77,230,0.35);
+  --font:     'Sora', sans-serif;
+  --mono:     'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body { background:var(--bg); color:var(--text); font-family:var(--font); min-height:100vh; overflow-x:hidden; }
+
+/* ── Grid bg ── */
+body::before {
+  content:''; position:fixed; inset:0; z-index:0;
+  background-image:
+    linear-gradient(rgba(108,77,230,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(108,77,230,0.04) 1px, transparent 1px);
+  background-size:48px 48px;
+  pointer-events:none;
+}
+
+/* ═══════════════════ AUTH SCREEN ═══════════════════ */
+#auth-screen {
+  position:fixed; inset:0; z-index:100;
+  display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(ellipse 900px 600px at 50% 40%, rgba(108,77,230,0.18) 0%, transparent 70%), var(--bg);
+}
+.auth-box {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:24px; padding:48px 40px; width:420px; max-width:95vw;
+  box-shadow:0 0 80px rgba(108,77,230,0.2);
+  animation:fadeUp 0.5s ease;
+}
+.auth-logo { display:flex; align-items:center; gap:12px; margin-bottom:32px; }
+.auth-logo img { width:48px; height:48px; border-radius:12px; object-fit:cover; }
+.auth-logo span { font-size:1.5rem; font-weight:800; background:linear-gradient(135deg,#a78bff,#f06ba1); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.auth-tabs { display:flex; gap:0; margin-bottom:28px; background:var(--surface); border-radius:12px; padding:4px; }
+.auth-tab {
+  flex:1; padding:10px; border:none; border-radius:10px; cursor:pointer;
+  font-family:var(--font); font-weight:600; font-size:0.88rem;
+  background:transparent; color:var(--muted); transition:all 0.2s;
+}
+.auth-tab.active { background:var(--accent); color:#fff; box-shadow:0 0 20px var(--glow); }
+.auth-form { display:flex; flex-direction:column; gap:16px; }
+.field label { display:block; font-size:0.78rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px; }
+.field input {
+  width:100%; padding:12px 16px; border:1px solid var(--border);
+  border-radius:10px; background:var(--surface); color:var(--text);
+  font-family:var(--font); font-size:0.95rem; outline:none;
+  transition:border-color 0.2s, box-shadow 0.2s;
+}
+.field input:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--glow); }
+.btn-primary {
+  width:100%; padding:13px; border:none; border-radius:12px; cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff; font-family:var(--font); font-weight:700; font-size:1rem;
+  box-shadow:0 4px 24px rgba(108,77,230,0.4); transition:transform 0.15s, box-shadow 0.15s;
+}
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 30px rgba(108,77,230,0.5); }
+.btn-primary:active { transform:translateY(0); }
+.divider { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:0.8rem; }
+.divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--border); }
+.btn-google {
+  width:100%; padding:12px; border:1px solid var(--border); border-radius:12px; cursor:pointer;
+  background:var(--surface); color:var(--text); font-family:var(--font);
+  font-weight:600; font-size:0.95rem; display:flex; align-items:center; justify-content:center; gap:10px;
+  transition:background 0.2s, border-color 0.2s;
+}
+.btn-google:hover { background:var(--card); border-color:var(--accent); }
+.auth-error { background:rgba(240,78,94,0.12); border:1px solid rgba(240,78,94,0.3); border-radius:8px; padding:10px 14px; font-size:0.85rem; color:var(--danger); display:none; }
+
+/* ═══════════════════ APP SCREEN ═══════════════════ */
+#app-screen { display:none; position:relative; z-index:1; }
+
+/* ── Top Nav ── */
+.nav {
+  position:sticky; top:0; z-index:50;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 40px; background:rgba(10,13,20,0.85);
+  backdrop-filter:blur(16px); border-bottom:1px solid var(--border);
+}
+.nav-brand { display:flex; align-items:center; gap:10px; }
+.nav-brand img { width:36px; height:36px; border-radius:9px; object-fit:cover; }
+.nav-brand span { font-size:1.1rem; font-weight:800; background:linear-gradient(135deg,#a78bff,#f06ba1); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.nav-right { display:flex; align-items:center; gap:14px; }
+.nav-user { font-size:0.82rem; color:var(--muted); }
+.nav-user span { color:var(--text); font-weight:600; }
+.btn-logout {
+  padding:7px 16px; border:1px solid var(--border); border-radius:8px;
+  background:transparent; color:var(--muted); cursor:pointer;
+  font-family:var(--font); font-size:0.8rem; font-weight:600; transition:all 0.2s;
+}
+.btn-logout:hover { border-color:var(--danger); color:var(--danger); }
+
+/* ── Hero ── */
+.hero {
+  padding:60px 40px 40px;
+  background:radial-gradient(ellipse 800px 400px at 60% 0%, rgba(108,77,230,0.15) 0%, transparent 70%);
+}
+.hero h1 {
+  font-size:clamp(2rem,4vw,3.2rem); font-weight:800; line-height:1.1;
+  background:linear-gradient(135deg,#e8ecf5 0%,#a78bff 50%,#f06ba1 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.hero p { color:var(--muted); margin-top:12px; font-size:1.05rem; max-width:560px; line-height:1.6; }
+.hero-badges { display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; }
+.badge {
+  padding:5px 14px; border-radius:99px; font-size:0.75rem; font-weight:700;
+  letter-spacing:.06em; text-transform:uppercase; border:1px solid;
+}
+.badge-ai { background:rgba(108,77,230,0.12); border-color:rgba(108,77,230,0.4); color:#a78bff; }
+.badge-elrs { background:rgba(34,209,122,0.1); border-color:rgba(34,209,122,0.35); color:var(--success); }
+.badge-xai { background:rgba(201,79,186,0.1); border-color:rgba(201,79,186,0.35); color:#f06ba1; }
+
+/* ── Layout ── */
+.main-layout { display:grid; grid-template-columns:1fr 1fr; gap:24px; padding:0 40px 60px; }
+@media(max-width:1024px){ .main-layout { grid-template-columns:1fr; } }
+
+/* ── Form Panel ── */
+.panel {
+  background:var(--card); border:1px solid var(--border); border-radius:20px;
+  overflow:hidden;
+}
+.panel-header {
+  padding:20px 24px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:10px;
+}
+.panel-header .icon { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; }
+.panel-header h2 { font-size:1rem; font-weight:700; }
+.panel-header p { font-size:0.78rem; color:var(--muted); margin-top:1px; }
+.panel-body { padding:24px; }
+
+.section-label {
+  font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em;
+  color:var(--accent); margin:20px 0 12px; display:flex; align-items:center; gap:8px;
+}
+.section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.form-grid.cols-3 { grid-template-columns:1fr 1fr 1fr; }
+@media(max-width:600px){ .form-grid, .form-grid.cols-3 { grid-template-columns:1fr; } }
+
+.form-field { display:flex; flex-direction:column; gap:5px; }
+.form-field label { font-size:0.72rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; }
+.form-field input, .form-field select {
+  padding:9px 12px; border:1px solid var(--border); border-radius:9px;
+  background:var(--surface); color:var(--text); font-family:var(--font);
+  font-size:0.88rem; outline:none; transition:border-color 0.2s, box-shadow 0.2s;
+}
+.form-field input:focus, .form-field select:focus { border-color:var(--accent); box-shadow:0 0 0 2px var(--glow); }
+.form-field select option { background:var(--surface); }
+
+.btn-predict {
+  width:100%; margin-top:24px; padding:15px; border:none; border-radius:14px; cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff; font-family:var(--font); font-weight:700; font-size:1.05rem;
+  box-shadow:0 4px 30px rgba(108,77,230,0.4);
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  transition:transform 0.15s, box-shadow 0.15s;
+}
+.btn-predict:hover { transform:translateY(-2px); box-shadow:0 8px 40px rgba(108,77,230,0.5); }
+.btn-predict:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+
+/* ── Results Panel ── */
+.results-placeholder {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:400px; gap:16px; color:var(--muted); text-align:center;
+}
+.results-placeholder .big-icon { font-size:3.5rem; opacity:0.3; }
+
+/* Verdict Card */
+.verdict-card {
+  border-radius:16px; padding:28px; margin-bottom:20px;
+  display:flex; align-items:center; gap:20px;
+  background:var(--surface); border:2px solid;
+  animation:fadeUp 0.4s ease;
+}
+.verdict-card.approved { border-color:rgba(34,209,122,0.4); background:rgba(34,209,122,0.06); }
+.verdict-card.rejected { border-color:rgba(240,78,94,0.4); background:rgba(240,78,94,0.06); }
+.verdict-icon { font-size:2.8rem; }
+.verdict-info h3 { font-size:1.6rem; font-weight:800; }
+.approved .verdict-info h3 { color:var(--success); }
+.rejected .verdict-info h3 { color:var(--danger); }
+.verdict-info p { color:var(--muted); font-size:0.88rem; margin-top:4px; }
+.probability-bar {
+  margin-top:10px; height:6px; background:var(--border); border-radius:99px; overflow:hidden; width:200px;
+}
+.probability-fill { height:100%; border-radius:99px; transition:width 1s ease; }
+.approved .probability-fill { background:linear-gradient(90deg,#22d17a,#1aff9c); }
+.rejected .probability-fill { background:linear-gradient(90deg,#f04e5e,#ff7a87); }
+
+/* ELRS Radar / Pillars */
+.elrs-total {
+  text-align:center; padding:20px;
+  background:var(--surface); border-radius:14px; margin-bottom:16px;
+  border:1px solid var(--border);
+}
+.elrs-total .score-ring {
+  width:110px; height:110px; margin:0 auto 12px;
+  position:relative; display:flex; align-items:center; justify-content:center;
+}
+.elrs-total .score-ring svg { position:absolute; inset:0; transform:rotate(-90deg); }
+.elrs-total .score-number { font-size:2rem; font-weight:800; font-family:var(--mono); }
+.elrs-total .score-label { font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; }
+
+.pillars-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; }
+.pillar {
+  background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px;
+  animation:fadeUp 0.4s ease;
+}
+.pillar-name { font-size:0.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; margin-bottom:8px; }
+.pillar-score { font-size:1.25rem; font-weight:800; font-family:var(--mono); margin-bottom:6px; }
+.pillar-bar { height:4px; background:var(--border); border-radius:99px; overflow:hidden; }
+.pillar-fill { height:100%; border-radius:99px; transition:width 1s ease 0.3s; }
+
+/* Explanation */
+.explanation-box {
+  background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px;
+  font-size:0.88rem; line-height:1.75; color:var(--text);
+  animation:fadeUp 0.5s ease 0.2s both;
+}
+.explanation-box .exp-header { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+.exp-badge { padding:4px 10px; background:rgba(108,77,230,0.15); border-radius:99px; font-size:0.7rem; font-weight:700; color:#a78bff; border:1px solid rgba(108,77,230,0.3); }
+.explanation-text { white-space:pre-wrap; }
+
+/* Loading spinner */
+.spinner {
+  width:40px; height:40px; border:3px solid var(--border);
+  border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite;
+}
+
+/* ── Animations ── */
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+@keyframes spin   { to { transform:rotate(360deg); } }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:99px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ AUTH SCREEN ═══════════════════ -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <img src="/static/logo.jpeg" alt="VittaBodha Logo"/>
+      <span>VittaBodha</span>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-signin" onclick="switchTab('signin')">Sign In</button>
+      <button class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+    <div class="auth-form">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="auth-email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="auth-password" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <div class="auth-error" id="auth-error"></div>
+      <button class="btn-primary" id="auth-submit-btn" onclick="handleAuth()">Sign In</button>
+      <div class="divider">or continue with</div>
+      <button class="btn-google" onclick="handleGoogle()">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ APP SCREEN ═══════════════════ -->
+<div id="app-screen">
+
+  <!-- Nav -->
+  <nav class="nav">
+    <div class="nav-brand">
+      <img src="/static/logo.jpeg" alt="logo"/>
+      <span>VittaBodha</span>
+    </div>
+    <div class="nav-right">
+      <div class="nav-user">Signed in as <span id="user-email"></span></div>
+      <button class="btn-logout" onclick="window._signOut()">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Loan Intelligence<br/>Powered by AI</h1>
+    <p>Submit an application and receive an instant ML-based decision with ELRS pillar breakdown and Gemini AI explanation.</p>
+    <div class="hero-badges">
+      <span class="badge badge-ai">🧠 Deep Learning</span>
+      <span class="badge badge-elrs">📊 ELRS Scoring</span>
+      <span class="badge badge-xai">✨ Gemini XAI</span>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="main-layout">
+
+    <!-- ── Left: Form ── -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="icon" style="background:rgba(108,77,230,0.15)">📋</div>
+        <div>
+          <h2>Loan Application Form</h2>
+          <p>Fill all fields to get your assessment</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <form id="loan-form" onsubmit="submitForm(event)">
+
+          <!-- Personal -->
+          <div class="section-label">👤 Personal Information</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Age</label>
+              <input type="number" id="Age" min="18" max="80" placeholder="30" required/>
+            </div>
+            <div class="form-field">
+              <label>Gender</label>
+              <select id="Gender" required>
+                <option value="">Select</option>
+                <option>Male</option><option>Female</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Marital Status</label>
+              <select id="MaritalStatus" required>
+                <option value="">Select</option>
+                <option>Single</option><option>Married</option><option>Divorced</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Education</label>
+              <select id="Education" required>
+                <option value="">Select</option>
+                <option>High School</option><option>Diploma</option>
+                <option>Bachelor</option><option>Master</option><option>PhD</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Nationality</label>
+              <select id="Nationality" required>
+                <option value="">Select</option>
+                <option>India</option><option>USA</option><option>UK</option>
+                <option>Australia</option><option>Canada</option><option>UAE</option><option>Singapore</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Region</label>
+              <select id="Region" required>
+                <option value="">Select</option>
+                <option>Urban</option><option>Semi-Urban</option><option>Rural</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Dependents</label>
+              <input type="number" id="Dependents" min="0" max="10" placeholder="2" required/>
+            </div>
+          </div>
+
+          <!-- Employment -->
+          <div class="section-label">💼 Employment Details</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Employment Type</label>
+              <select id="EmploymentType" required>
+                <option value="">Select</option>
+                <option>Salaried</option><option>Self-Employed</option>
+                <option>Business</option><option>Government</option><option>Contract</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Industry Sector</label>
+              <select id="IndustrySector" required>
+                <option value="">Select</option>
+                <option>IT</option><option>Finance</option><option>Healthcare</option>
+                <option>Education</option><option>Agriculture</option>
+                <option>Manufacturing</option><option>Retail</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Years of Experience</label>
+              <input type="number" id="YearsExperience" min="0" max="50" placeholder="5" required/>
+            </div>
+            <div class="form-field">
+              <label>Current Job Duration (months)</label>
+              <input type="number" id="CurrentJobDuration" min="0" placeholder="24" required/>
+            </div>
+          </div>
+
+          <!-- Financials -->
+          <div class="section-label">💰 Financial Profile</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Monthly Income (₹)</label>
+              <input type="number" id="MonthlyIncome" min="0" placeholder="50000" required/>
+            </div>
+            <div class="form-field">
+              <label>Monthly Expenses (₹)</label>
+              <input type="number" id="MonthlyExpenses" min="0" placeholder="20000" required/>
+            </div>
+            <div class="form-field">
+              <label>Savings Balance (₹)</label>
+              <input type="number" id="SavingsBalance" min="0" placeholder="200000" required/>
+            </div>
+            <div class="form-field">
+              <label>Investment Value (₹)</label>
+              <input type="number" id="InvestmentValue" min="0" placeholder="100000" required/>
+            </div>
+            <div class="form-field">
+              <label>Existing EMI (₹/month)</label>
+              <input type="number" id="ExistingEMI" min="0" placeholder="5000" required/>
+            </div>
+            <div class="form-field">
+              <label>Existing Loans</label>
+              <input type="number" id="ExistingLoans" min="0" max="20" placeholder="1" required/>
+            </div>
+          </div>
+
+          <!-- Credit -->
+          <div class="section-label">📈 Credit History</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Credit Score (300–900)</label>
+              <input type="number" id="CreditScore" min="300" max="900" placeholder="700" required/>
+            </div>
+            <div class="form-field">
+              <label>Past Defaults</label>
+              <input type="number" id="PastDefaults" min="0" max="20" placeholder="0" required/>
+            </div>
+            <div class="form-field">
+              <label>Late Payments</label>
+              <input type="number" id="LatePayments" min="0" max="50" placeholder="0" required/>
+            </div>
+          </div>
+
+          <!-- Loan -->
+          <div class="section-label">🏦 Loan Details</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Loan Amount (₹)</label>
+              <input type="number" id="LoanAmount" min="1000" placeholder="500000" required/>
+            </div>
+            <div class="form-field">
+              <label>Loan Purpose</label>
+              <select id="LoanPurpose" required>
+                <option value="">Select</option>
+                <option>Home</option><option>Vehicle</option><option>Education</option>
+                <option>Medical</option><option>Personal</option><option>Business</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Loan Tenure (years)</label>
+              <input type="number" id="LoanTenure" min="1" max="30" placeholder="5" required/>
+            </div>
+            <div class="form-field">
+              <label>Collateral Value (₹)</label>
+              <input type="number" id="CollateralValue" min="0" placeholder="600000" required/>
+            </div>
+            <div class="form-field">
+              <label>Guarantor Available</label>
+              <select id="GuarantorAvailable" required>
+                <option value="">Select</option>
+                <option>Yes</option><option>No</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-predict" id="predict-btn">
+            <span id="btn-text">🔍 Analyse Application</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── Right: Results ── -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="icon" style="background:rgba(34,209,122,0.12)">📊</div>
+        <div>
+          <h2>Assessment Results</h2>
+          <p>AI decision + ELRS breakdown + Gemini explanation</p>
+        </div>
+      </div>
+      <div class="panel-body" id="results-panel">
+        <div class="results-placeholder">
+          <div class="big-icon">🤖</div>
+          <div>
+            <strong style="font-size:1rem;">Awaiting Application</strong>
+            <p style="margin-top:6px;font-size:0.85rem;">Fill the form and click Analyse to see your results here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ─── Auth ─────────────────────────────────────────── */
+let currentTab = 'signin';
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tab-signin').classList.toggle('active', tab==='signin');
+  document.getElementById('tab-signup').classList.toggle('active', tab==='signup');
+  document.getElementById('auth-submit-btn').textContent = tab==='signin' ? 'Sign In' : 'Create Account';
+  document.getElementById('auth-error').style.display = 'none';
+}
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg; el.style.display = 'block';
+}
+async function handleAuth() {
+  const email = document.getElementById('auth-email').value;
+  const pw    = document.getElementById('auth-password').value;
+  document.getElementById('auth-error').style.display = 'none';
+  try {
+    if (currentTab === 'signin') await window._signIn(email, pw);
+    else await window._signUp(email, pw);
+  } catch(e) {
+    const msgs = { 'auth/invalid-credential':'Invalid email or password.', 'auth/email-already-in-use':'Email already registered.', 'auth/weak-password':'Password must be at least 6 characters.' };
+    showAuthError(msgs[e.code] || e.message);
+  }
+}
+async function handleGoogle() {
+  try { await window._googleSignIn(); }
+  catch(e) { showAuthError(e.message); }
+}
+document.getElementById('auth-password').addEventListener('keydown', e => { if(e.key==='Enter') handleAuth(); });
+
+/* ─── Form Submit ───────────────────────────────────── */
+async function submitForm(e) {
+  e.preventDefault();
+  const btn = document.getElementById('predict-btn');
+  const txt = document.getElementById('btn-text');
+  btn.disabled = true;
+  txt.innerHTML = '<div class="spinner" style="width:22px;height:22px;border-width:2px;margin:0 auto"></div>';
+
+  document.getElementById('results-panel').innerHTML = `
+    <div class="results-placeholder">
+      <div class="spinner"></div>
+      <p style="margin-top:12px;">Analysing your application…</p>
+    </div>`;
+
+  const payload = {
+    Age: +v('Age'), Gender: v('Gender'), MaritalStatus: v('MaritalStatus'),
+    Education: v('Education'), Nationality: v('Nationality'), Region: v('Region'),
+    EmploymentType: v('EmploymentType'), IndustrySector: v('IndustrySector'),
+    YearsExperience: +v('YearsExperience'), MonthlyIncome: +v('MonthlyIncome'),
+    MonthlyExpenses: +v('MonthlyExpenses'), SavingsBalance: +v('SavingsBalance'),
+    InvestmentValue: +v('InvestmentValue'), ExistingEMI: +v('ExistingEMI'),
+    CreditScore: +v('CreditScore'), PastDefaults: +v('PastDefaults'),
+    LatePayments: +v('LatePayments'), ExistingLoans: +v('ExistingLoans'),
+    CurrentJobDuration: +v('CurrentJobDuration'), Dependents: +v('Dependents'),
+    LoanAmount: +v('LoanAmount'), LoanPurpose: v('LoanPurpose'),
+    LoanTenure: +v('LoanTenure'), CollateralValue: +v('CollateralValue'),
+    GuarantorAvailable: v('GuarantorAvailable')
+  };
+
+  try {
+    const res = await fetch('/predict', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    renderResults(data, payload);
+  } catch(err) {
+    document.getElementById('results-panel').innerHTML = `<div class="results-placeholder"><div style="color:var(--danger);font-size:2rem">⚠️</div><p style="color:var(--danger)">${err.message}</p></div>`;
+  } finally {
+    btn.disabled = false;
+    txt.innerHTML = '🔍 Analyse Application';
+  }
+}
+function v(id) { return document.getElementById(id).value; }
+
+/* ─── Render Results ────────────────────────────────── */
+function renderResults(data, payload) {
+  const approved = data.prediction === 'Approved';
+  const prob     = (data.probability * 100).toFixed(1);
+  const elrs     = data.elrs;
+  const pillars  = elrs.pillars;
+
+  const pillarColors = {
+    'Credit Health':     ['#6c4de6','#a78bff'],
+    'Income & Stability':['#22d17a','#6effc0'],
+    'Asset & Collateral':['#f0a93e','#ffd27a'],
+    'Debt Burden':       ['#f04e5e','#ff8f9a'],
+    'Profile Risk':      ['#c94fba','#f06ba1'],
+  };
+  const pillarMax = { 'Credit Health':25,'Income & Stability':25,'Asset & Collateral':20,'Debt Burden':15,'Profile Risk':15 };
+
+  // Score ring
+  const pct = elrs.total / 100;
+  const c = 2 * Math.PI * 45;
+  const dash = pct * c;
+  const scoreColor = elrs.total >= 70 ? '#22d17a' : elrs.total >= 45 ? '#f0a93e' : '#f04e5e';
+
+  const pillarsHTML = Object.entries(pillars).map(([name, score]) => {
+    const max = pillarMax[name];
+    const fillPct = (score / max) * 100;
+    const [c1, c2] = pillarColors[name];
+    return `<div class="pillar">
+      <div class="pillar-name">${name}</div>
+      <div class="pillar-score" style="color:${c1}">${score} <span style="font-size:0.6rem;color:var(--muted);font-weight:400">/ ${max}</span></div>
+      <div class="pillar-bar"><div class="pillar-fill" style="width:${fillPct}%;background:linear-gradient(90deg,${c1},${c2})"></div></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('results-panel').innerHTML = `
+    <!-- Verdict -->
+    <div class="verdict-card ${approved?'approved':'rejected'}">
+      <div class="verdict-icon">${approved?'✅':'❌'}</div>
+      <div class="verdict-info">
+        <h3>${data.prediction}</h3>
+        <p>Approval probability: <strong>${prob}%</strong></p>
+        <div class="probability-bar">
+          <div class="probability-fill" style="width:${prob}%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ELRS Total -->
+    <div class="elrs-total">
+      <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:14px">
+        📊 ELRS — Explainable Loan Risk Score
+      </div>
+      <div class="score-ring">
+        <svg viewBox="0 0 100 100" width="110" height="110">
+          <circle cx="50" cy="50" r="45" fill="none" stroke="var(--border)" stroke-width="8"/>
+          <circle cx="50" cy="50" r="45" fill="none" stroke="${scoreColor}" stroke-width="8"
+            stroke-dasharray="${dash.toFixed(1)} ${c.toFixed(1)}"
+            stroke-linecap="round" style="transition:stroke-dasharray 1.2s ease"/>
+        </svg>
+        <div style="text-align:center">
+          <div class="score-number" style="color:${scoreColor}">${elrs.total}</div>
+          <div style="font-size:0.6rem;color:var(--muted)">/100</div>
+        </div>
+      </div>
+      <div class="score-label">${elrs.total>=70?'Low Risk 🟢':elrs.total>=45?'Moderate Risk 🟡':'High Risk 🔴'}</div>
+    </div>
+
+    <!-- Pillars -->
+    <div class="pillars-grid">${pillarsHTML}</div>
+
+    <!-- Gemini Explanation -->
+    <div class="explanation-box">
+      <div class="exp-header">
+        <span style="font-size:1.1rem">✨</span>
+        <strong>Gemini AI Explanation</strong>
+        <span class="exp-badge">XAI</span>
+      </div>
+      <div class="explanation-text">${escapeHtml(data.explanation)}</div>
+    </div>
+  `;
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>

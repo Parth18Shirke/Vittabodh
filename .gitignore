@@ -1,0 +1,23 @@
+# secrets
+.env
+.env.*
+*.env
+!.env.example
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
+# data (Home Credit data must never be committed)
+data/
+
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# editor and tooling
+.vscode/
+.impeccable/
