@@ -7,7 +7,7 @@
 *serviceAccount*.json
 *firebase-adminsdk*.json
 
-# data (Home Credit data must never be committed)
+# raw and prepared data
 data/
 
 # python

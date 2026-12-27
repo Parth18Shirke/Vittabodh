@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Assess a loan | VittaBodha{% endblock %}
+{% block scripts %}<script defer src="/static/js/chart.umd.js"></script><script type="module" src="/static/js/apply.js"></script>{% endblock %}
+{% block content %}
+<section class="wrap workspace" data-private hidden>
+  <div>
+    <h1>Assess a loan</h1>
+    <form id="loan-form" class="stack" novalidate>
+      {% for f in fields %}
+      <div class="field">
+        <label for="{{ f.name }}">{{ f.label }}</label>
+        {% if f.options %}
+        <select id="{{ f.name }}" name="{{ f.name }}" aria-describedby="{{ f.name }}-error">
+          <option value="">Choose one</option>
+          {% for value, text in f.options.items() %}<option value="{{ value }}">{{ text }}</option>{% endfor %}
+        </select>
+        {% else %}
+        <div class="with-unit">
+          <input id="{{ f.name }}" name="{{ f.name }}" inputmode="{{ 'decimal' if f.decimals else 'numeric' }}" autocomplete="off" aria-describedby="{{ f.name }}-help {{ f.name }}-error">
+          {% if f.unit %}<span>{{ f.unit }}</span>{% endif %}
+        </div>
+        <p class="help" id="{{ f.name }}-help">{{ f.help }}</p>
+        {% endif %}
+        <p class="error" id="{{ f.name }}-error"></p>
+      </div>
+      {% endfor %}
+      <p class="error" id="form-error" role="alert"></p>
+      <button class="button" id="submit">Assess this loan</button>
+    </form>
+  </div>
+
+  <div class="results">
+    <div class="panel empty" id="empty">
+      <h2>Your result will appear here</h2>
+      <p>You will see the decision, a score from 0 to 100, what raised or lowered it, and a short explanation in plain words.</p>
+      <p>Afterwards you can change any answer and assess it again to compare.</p>
+    </div>
+    <div id="result" tabindex="-1" hidden>
+      <p class="note" id="stale" hidden>You changed an answer. Assess it again to update this result.</p>
+      <div class="decision" id="decision">
+        <svg class="icon" aria-hidden="true"><use></use></svg>
+        <div><h2></h2><p></p></div>
+        <p class="score"><strong></strong><span>ELRS out of 100</span></p>
+      </div>
+      <div id="warnings"></div>
+      <div class="panel">
+        {% include "_score.html" %}
+        <p class="help" id="capped" hidden>The score is limited to the range 0 to 100, so the parts add up to more or less than the total.</p>
+      </div>
+      <div class="reasons">
+        <div class="panel"><h3>What helped</h3><ul id="reasons-for"></ul></div>
+        <div class="panel"><h3>What hurt</h3><ul id="reasons-against"></ul></div>
+      </div>
+      <div class="panel" id="explanation" aria-live="polite">
+        <h3>In plain words</h3>
+        <div class="text"></div>
+        <p class="help"></p>
+      </div>
+      <p class="actions"><button class="button quiet" id="download">Download PDF report</button> <span class="help" id="saved"></span></p>
+      <p class="error" id="download-error" role="alert"></p>
+      <p class="note"><strong>Research demo, not credit advice.</strong> The model learned from US loans made between 2007 and 2013.
+        Its reasons describe how it scored these answers, not what would happen if you changed one in real life.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

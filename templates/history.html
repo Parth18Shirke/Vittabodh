@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}History | VittaBodha{% endblock %}
+{% block scripts %}<script id="purposes" type="application/json">{{ purposes|tojson }}</script>
+  <script type="module" src="/static/js/history.js"></script>{% endblock %}
+{% block content %}
+<section class="wrap" data-private hidden>
+  <h1>Your past assessments</h1>
+  <p class="lead">Your latest 50. Open one to see the full result again or to change an answer.</p>
+  <p id="status" role="status">Loading your assessments.</p>
+  <div class="scroll" id="list" hidden>
+    <table>
+      <thead><tr><th scope="col">Date</th><th scope="col" class="number">Loan</th><th scope="col" class="wide-only">Purpose</th><th scope="col" class="number">Risk of default</th><th scope="col" class="number wide-only">ELRS</th><th scope="col">Decision</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

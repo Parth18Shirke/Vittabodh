@@ -109,7 +109,7 @@ def score(application):
         "reasons_for": [r for r in reasons if r["points"] > 0],
         "reasons_against": [r for r in reasons if r["points"] < 0],
         "warnings": [
-            f"{LABELS[f]} is outside the range the model learned from ({low:g} to {high:g}), so treat this result with extra care."
+            f"The answer for \"{LABELS[f]}\" is outside the range the model learned from ({low:g} to {high:g}). Treat this result with extra care."
             for f, (low, high) in saved["ranges"].items()
             if application.get(f) is not None and not low <= application[f] <= high and f != "years_in_job"
         ],
