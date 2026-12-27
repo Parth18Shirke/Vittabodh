@@ -1,0 +1,8 @@
+# Data preparation, training, fairness study and tests. Python 3.13.
+pandas==3.1.2
+pyarrow==27.0.0
+scikit-learn==1.10.0
+xgboost==3.5.0
+tensorflow==2.22.1
+matplotlib==3.11.2
+pytest==9.2.0

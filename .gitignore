@@ -21,3 +21,6 @@ __pycache__/
 # editor and tooling
 .vscode/
 .impeccable/
+
+# local project notes
+CLAUDE.md
