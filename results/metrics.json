@@ -1,0 +1,529 @@
+{
+  "split": {
+    "train": {
+      "months": "2007-06 to 2013-06",
+      "loans": 149272,
+      "default_rate": 0.1572
+    },
+    "validation": {
+      "months": "2013-07 to 2013-09",
+      "loans": 37571,
+      "default_rate": 0.1556
+    },
+    "test": {
+      "months": "2013-10 to 2013-12",
+      "loans": 43859,
+      "default_rate": 0.1546
+    }
+  },
+  "cost_ratio": 5,
+  "validation": {
+    "APP": {
+      "dummy": {
+        "roc_auc": 0.5,
+        "pr_auc": 0.1556,
+        "brier": 0.1314,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accuracy": 0.8444,
+        "approval_rate": 1.0,
+        "default_rate_if_approved": 0.1556,
+        "confusion_matrix": {
+          "good_approved": 31724,
+          "good_declined": 0,
+          "default_approved": 5847,
+          "default_declined": 0
+        },
+        "threshold": 1.0,
+        "settings": {}
+      },
+      "logistic_regression": {
+        "roc_auc": 0.6374,
+        "pr_auc": 0.2339,
+        "brier": 0.1273,
+        "precision": 0.2267,
+        "recall": 0.5288,
+        "f1": 0.3173,
+        "accuracy": 0.6459,
+        "approval_rate": 0.6369,
+        "default_rate_if_approved": 0.1151,
+        "confusion_matrix": {
+          "good_approved": 21175,
+          "good_declined": 10549,
+          "default_approved": 2755,
+          "default_declined": 3092
+        },
+        "threshold": 0.1705,
+        "settings": {
+          "alpha": 10
+        }
+      },
+      "xgboost": {
+        "roc_auc": 0.6407,
+        "pr_auc": 0.235,
+        "brier": 0.1272,
+        "precision": 0.2225,
+        "recall": 0.5682,
+        "f1": 0.3198,
+        "accuracy": 0.6239,
+        "approval_rate": 0.6027,
+        "default_rate_if_approved": 0.1115,
+        "confusion_matrix": {
+          "good_approved": 20118,
+          "good_declined": 11606,
+          "default_approved": 2525,
+          "default_declined": 3322
+        },
+        "threshold": 0.1629,
+        "settings": {
+          "max_depth": 4,
+          "learning_rate": 0.1,
+          "trees": 245
+        }
+      },
+      "neural_network": {
+        "roc_auc": 0.6412,
+        "pr_auc": 0.2355,
+        "brier": 0.1271,
+        "precision": 0.2214,
+        "recall": 0.5842,
+        "f1": 0.3212,
+        "accuracy": 0.6156,
+        "approval_rate": 0.5894,
+        "default_rate_if_approved": 0.1098,
+        "confusion_matrix": {
+          "good_approved": 19714,
+          "good_declined": 12010,
+          "default_approved": 2431,
+          "default_declined": 3416
+        },
+        "threshold": 0.1653,
+        "settings": {
+          "hidden_units": [
+            64,
+            32
+          ]
+        }
+      }
+    },
+    "FULL": {
+      "dummy": {
+        "roc_auc": 0.5,
+        "pr_auc": 0.1556,
+        "brier": 0.1314,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accuracy": 0.8444,
+        "approval_rate": 1.0,
+        "default_rate_if_approved": 0.1556,
+        "confusion_matrix": {
+          "good_approved": 31724,
+          "good_declined": 0,
+          "default_approved": 5847,
+          "default_declined": 0
+        },
+        "threshold": 1.0,
+        "settings": {}
+      },
+      "logistic_regression": {
+        "roc_auc": 0.6388,
+        "pr_auc": 0.235,
+        "brier": 0.1272,
+        "precision": 0.231,
+        "recall": 0.4965,
+        "f1": 0.3153,
+        "accuracy": 0.6644,
+        "approval_rate": 0.6655,
+        "default_rate_if_approved": 0.1177,
+        "confusion_matrix": {
+          "good_approved": 22059,
+          "good_declined": 9665,
+          "default_approved": 2944,
+          "default_declined": 2903
+        },
+        "threshold": 0.1759,
+        "settings": {
+          "alpha": 10
+        }
+      },
+      "xgboost": {
+        "roc_auc": 0.6406,
+        "pr_auc": 0.2358,
+        "brier": 0.1272,
+        "precision": 0.219,
+        "recall": 0.5846,
+        "f1": 0.3186,
+        "accuracy": 0.6108,
+        "approval_rate": 0.5845,
+        "default_rate_if_approved": 0.1106,
+        "confusion_matrix": {
+          "good_approved": 19532,
+          "good_declined": 12192,
+          "default_approved": 2429,
+          "default_declined": 3418
+        },
+        "threshold": 0.16,
+        "settings": {
+          "max_depth": 3,
+          "learning_rate": 0.1,
+          "trees": 252
+        }
+      },
+      "neural_network": {
+        "roc_auc": 0.6427,
+        "pr_auc": 0.2363,
+        "brier": 0.127,
+        "precision": 0.2252,
+        "recall": 0.5622,
+        "f1": 0.3215,
+        "accuracy": 0.6308,
+        "approval_rate": 0.6115,
+        "default_rate_if_approved": 0.1114,
+        "confusion_matrix": {
+          "good_approved": 20413,
+          "good_declined": 11311,
+          "default_approved": 2560,
+          "default_declined": 3287
+        },
+        "threshold": 0.1682,
+        "settings": {
+          "hidden_units": [
+            64,
+            32
+          ]
+        }
+      }
+    }
+  },
+  "highest_validation_auc": "neural_network",
+  "app_winner": "xgboost",
+  "cost_options": {
+    "3": {
+      "threshold": 0.2499,
+      "approval_rate": 0.9065,
+      "default_rate_if_approved": 0.1422,
+      "precision": 0.2859,
+      "recall": 0.1717
+    },
+    "5": {
+      "threshold": 0.1629,
+      "approval_rate": 0.6027,
+      "default_rate_if_approved": 0.1115,
+      "precision": 0.2225,
+      "recall": 0.5682
+    },
+    "10": {
+      "threshold": 0.0963,
+      "approval_rate": 0.1751,
+      "default_rate_if_approved": 0.0676,
+      "precision": 0.1743,
+      "recall": 0.9239
+    }
+  },
+  "test": {
+    "APP": {
+      "dummy": {
+        "roc_auc": 0.5,
+        "pr_auc": 0.1546,
+        "brier": 0.1307,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accuracy": 0.8454,
+        "approval_rate": 1.0,
+        "default_rate_if_approved": 0.1546,
+        "confusion_matrix": {
+          "good_approved": 37077,
+          "good_declined": 0,
+          "default_approved": 6782,
+          "default_declined": 0
+        },
+        "roc_auc_95": [
+          0.5,
+          0.5
+        ]
+      },
+      "logistic_regression": {
+        "roc_auc": 0.6472,
+        "pr_auc": 0.2393,
+        "brier": 0.1261,
+        "precision": 0.2288,
+        "recall": 0.5164,
+        "f1": 0.3171,
+        "accuracy": 0.6561,
+        "approval_rate": 0.6511,
+        "default_rate_if_approved": 0.1149,
+        "confusion_matrix": {
+          "good_approved": 25276,
+          "good_declined": 11801,
+          "default_approved": 3280,
+          "default_declined": 3502
+        },
+        "roc_auc_95": [
+          0.6403,
+          0.6542
+        ]
+      },
+      "xgboost": {
+        "roc_auc": 0.6491,
+        "pr_auc": 0.2398,
+        "brier": 0.1261,
+        "precision": 0.2257,
+        "recall": 0.5605,
+        "f1": 0.3218,
+        "accuracy": 0.6348,
+        "approval_rate": 0.6161,
+        "default_rate_if_approved": 0.1103,
+        "confusion_matrix": {
+          "good_approved": 24039,
+          "good_declined": 13038,
+          "default_approved": 2981,
+          "default_declined": 3801
+        },
+        "roc_auc_95": [
+          0.6422,
+          0.656
+        ]
+      },
+      "neural_network": {
+        "roc_auc": 0.6497,
+        "pr_auc": 0.2405,
+        "brier": 0.126,
+        "precision": 0.2232,
+        "recall": 0.5751,
+        "f1": 0.3215,
+        "accuracy": 0.6247,
+        "approval_rate": 0.6015,
+        "default_rate_if_approved": 0.1092,
+        "confusion_matrix": {
+          "good_approved": 23500,
+          "good_declined": 13577,
+          "default_approved": 2882,
+          "default_declined": 3900
+        },
+        "roc_auc_95": [
+          0.6428,
+          0.6566
+        ]
+      }
+    },
+    "FULL": {
+      "dummy": {
+        "roc_auc": 0.5,
+        "pr_auc": 0.1546,
+        "brier": 0.1307,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accuracy": 0.8454,
+        "approval_rate": 1.0,
+        "default_rate_if_approved": 0.1546,
+        "confusion_matrix": {
+          "good_approved": 37077,
+          "good_declined": 0,
+          "default_approved": 6782,
+          "default_declined": 0
+        },
+        "roc_auc_95": [
+          0.5,
+          0.5
+        ]
+      },
+      "logistic_regression": {
+        "roc_auc": 0.6484,
+        "pr_auc": 0.2411,
+        "brier": 0.126,
+        "precision": 0.2352,
+        "recall": 0.4891,
+        "f1": 0.3177,
+        "accuracy": 0.6751,
+        "approval_rate": 0.6785,
+        "default_rate_if_approved": 0.1164,
+        "confusion_matrix": {
+          "good_approved": 26292,
+          "good_declined": 10785,
+          "default_approved": 3465,
+          "default_declined": 3317
+        },
+        "roc_auc_95": [
+          0.6415,
+          0.6553
+        ]
+      },
+      "xgboost": {
+        "roc_auc": 0.6485,
+        "pr_auc": 0.2404,
+        "brier": 0.1261,
+        "precision": 0.2216,
+        "recall": 0.5773,
+        "f1": 0.3203,
+        "accuracy": 0.6212,
+        "approval_rate": 0.5973,
+        "default_rate_if_approved": 0.1094,
+        "confusion_matrix": {
+          "good_approved": 23329,
+          "good_declined": 13748,
+          "default_approved": 2867,
+          "default_declined": 3915
+        },
+        "roc_auc_95": [
+          0.6416,
+          0.6554
+        ]
+      },
+      "neural_network": {
+        "roc_auc": 0.6508,
+        "pr_auc": 0.2419,
+        "brier": 0.1259,
+        "precision": 0.2271,
+        "recall": 0.5531,
+        "f1": 0.322,
+        "accuracy": 0.6399,
+        "approval_rate": 0.6235,
+        "default_rate_if_approved": 0.1108,
+        "confusion_matrix": {
+          "good_approved": 24313,
+          "good_declined": 12764,
+          "default_approved": 3031,
+          "default_declined": 3751
+        },
+        "roc_auc_95": [
+          0.6439,
+          0.6577
+        ]
+      }
+    }
+  },
+  "test_cost": {
+    "unit": "one declined good customer",
+    "model": 27943,
+    "approve_everyone": 33910,
+    "decline_everyone": 37077
+  },
+  "test_calibration": [
+    [
+      0.0591,
+      0.0508
+    ],
+    [
+      0.0891,
+      0.0803
+    ],
+    [
+      0.1069,
+      0.0987
+    ],
+    [
+      0.122,
+      0.1325
+    ],
+    [
+      0.1366,
+      0.1357
+    ],
+    [
+      0.1519,
+      0.1528
+    ],
+    [
+      0.1693,
+      0.1756
+    ],
+    [
+      0.1908,
+      0.1956
+    ],
+    [
+      0.2222,
+      0.2399
+    ],
+    [
+      0.2901,
+      0.2845
+    ]
+  ],
+  "test_tradeoff": [
+    [
+      0.05,
+      0.0433
+    ],
+    [
+      0.1,
+      0.0509
+    ],
+    [
+      0.15,
+      0.0573
+    ],
+    [
+      0.2,
+      0.0656
+    ],
+    [
+      0.25,
+      0.0703
+    ],
+    [
+      0.3,
+      0.0766
+    ],
+    [
+      0.35,
+      0.0837
+    ],
+    [
+      0.4,
+      0.0906
+    ],
+    [
+      0.45,
+      0.0951
+    ],
+    [
+      0.5,
+      0.0995
+    ],
+    [
+      0.55,
+      0.1043
+    ],
+    [
+      0.6,
+      0.1085
+    ],
+    [
+      0.65,
+      0.1139
+    ],
+    [
+      0.7,
+      0.118
+    ],
+    [
+      0.75,
+      0.1227
+    ],
+    [
+      0.8,
+      0.1277
+    ],
+    [
+      0.85,
+      0.134
+    ],
+    [
+      0.9,
+      0.1402
+    ],
+    [
+      0.95,
+      0.1468
+    ],
+    [
+      1.0,
+      0.1546
+    ]
+  ]
+}

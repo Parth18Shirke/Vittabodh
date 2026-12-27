@@ -1,0 +1,168 @@
+{
+  "people": 30000,
+  "threshold": 0.1667,
+  "removed": [
+    "gender",
+    "age",
+    "marital_status"
+  ],
+  "models": {
+    "with_personal_fields": {
+      "roc_auc": 0.784,
+      "average_risk": 0.2213,
+      "approval_rate": 0.5769,
+      "by_gender": {
+        "groups": {
+          "female": {
+            "people": 18112,
+            "default_rate": 0.2078,
+            "approval_rate": 0.6067,
+            "defaults_caught": 0.7196,
+            "good_customers_declined": 0.3078,
+            "roc_auc": 0.7834
+          },
+          "male": {
+            "people": 11888,
+            "default_rate": 0.2417,
+            "approval_rate": 0.5316,
+            "defaults_caught": 0.7658,
+            "good_customers_declined": 0.3736,
+            "roc_auc": 0.7822
+          }
+        },
+        "approval_ratio": 0.8762,
+        "passes_four_fifths_rule": true
+      },
+      "by_age": {
+        "groups": {
+          "21-29": {
+            "people": 9618,
+            "default_rate": 0.2284,
+            "approval_rate": 0.565,
+            "defaults_caught": 0.7533,
+            "good_customers_declined": 0.3408,
+            "roc_auc": 0.7858
+          },
+          "30-39": {
+            "people": 11238,
+            "default_rate": 0.2025,
+            "approval_rate": 0.6126,
+            "defaults_caught": 0.7153,
+            "good_customers_declined": 0.3042,
+            "roc_auc": 0.7809
+          },
+          "40-49": {
+            "people": 6464,
+            "default_rate": 0.2297,
+            "approval_rate": 0.5634,
+            "defaults_caught": 0.7428,
+            "good_customers_declined": 0.3453,
+            "roc_auc": 0.7871
+          },
+          "50-59": {
+            "people": 2341,
+            "default_rate": 0.2486,
+            "approval_rate": 0.5049,
+            "defaults_caught": 0.7646,
+            "good_customers_declined": 0.4059,
+            "roc_auc": 0.7712
+          },
+          "60+": {
+            "people": 339,
+            "default_rate": 0.2832,
+            "approval_rate": 0.4897,
+            "defaults_caught": 0.8021,
+            "good_customers_declined": 0.3951,
+            "roc_auc": 0.7718
+          }
+        },
+        "approval_ratio": 0.7994,
+        "passes_four_fifths_rule": false
+      }
+    },
+    "without_personal_fields": {
+      "roc_auc": 0.7834,
+      "average_risk": 0.2212,
+      "approval_rate": 0.5792,
+      "by_gender": {
+        "groups": {
+          "female": {
+            "people": 18112,
+            "default_rate": 0.2078,
+            "approval_rate": 0.5968,
+            "defaults_caught": 0.7281,
+            "good_customers_declined": 0.3179,
+            "roc_auc": 0.7837
+          },
+          "male": {
+            "people": 11888,
+            "default_rate": 0.2417,
+            "approval_rate": 0.5522,
+            "defaults_caught": 0.7504,
+            "good_customers_declined": 0.3513,
+            "roc_auc": 0.7811
+          }
+        },
+        "approval_ratio": 0.9253,
+        "passes_four_fifths_rule": true
+      },
+      "by_age": {
+        "groups": {
+          "21-29": {
+            "people": 9618,
+            "default_rate": 0.2284,
+            "approval_rate": 0.5397,
+            "defaults_caught": 0.7711,
+            "good_customers_declined": 0.3683,
+            "roc_auc": 0.7864
+          },
+          "30-39": {
+            "people": 11238,
+            "default_rate": 0.2025,
+            "approval_rate": 0.6106,
+            "defaults_caught": 0.7153,
+            "good_customers_declined": 0.3066,
+            "roc_auc": 0.7805
+          },
+          "40-49": {
+            "people": 6464,
+            "default_rate": 0.2297,
+            "approval_rate": 0.5948,
+            "defaults_caught": 0.7205,
+            "good_customers_declined": 0.3111,
+            "roc_auc": 0.7873
+          },
+          "50-59": {
+            "people": 2341,
+            "default_rate": 0.2486,
+            "approval_rate": 0.5519,
+            "defaults_caught": 0.7423,
+            "good_customers_declined": 0.3508,
+            "roc_auc": 0.7705
+          },
+          "60+": {
+            "people": 339,
+            "default_rate": 0.2832,
+            "approval_rate": 0.5457,
+            "defaults_caught": 0.75,
+            "good_customers_declined": 0.3374,
+            "roc_auc": 0.7692
+          }
+        },
+        "approval_ratio": 0.8839,
+        "passes_four_fifths_rule": true
+      }
+    }
+  },
+  "roc_auc_cost_of_removing": {
+    "cost": 0.0006,
+    "95": [
+      -0.0003,
+      0.0016
+    ]
+  },
+  "proxy_check_roc_auc": {
+    "guess_gender": 0.6095,
+    "guess_under_30": 0.6969
+  }
+}
