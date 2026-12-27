@@ -1,12 +1,13 @@
 """The VittaBodha web app.
 
-Pages are empty shells anyone may load. Everything private is under /api/ and needs a Firebase token, which is
-checked here for every such request, so a new route cannot forget it. Run with: python app.py
+Pages are empty shells anyone may load. Everything private is under /api/ and needs a Firebase token with a confirmed
+email, which is checked here for every such request, so a new route cannot forget it. Run with: python app.py
 """
 import json
 import logging
 import math
 import os
+import time
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -18,6 +19,7 @@ from werkzeug.exceptions import HTTPException
 
 import auth
 import explain
+import passkeys
 import report
 import scoring
 import store
@@ -33,6 +35,7 @@ EXAMPLE = {  # a made-up person for the home page. The score shown next to it is
     "loan_amount": 12000, "purpose": "debt_consolidation", "annual_income": 60000, "debt_to_income": 17,
     "credit_score": 720, "years_in_job": 5, "home_ownership": "RENT",
 }
+RECENT = 600  # seconds. Deleting the account or adding a key needs a sign-in this fresh, in case a computer was left open.
 MESSAGES = {
     400: "We could not read that request. Please reload the page and try again.",
     401: "Please sign in again.",
@@ -64,6 +67,8 @@ def require_login():
     if kind != "Bearer" or not token.strip():
         raise auth.NotSignedIn
     g.user = auth.verify(token.strip())
+    if g.user.get("email_verified") is not True:
+        return problem(403, "Please confirm your email address first.", reason="check_email")
     if request.path.startswith("/api/admin/") and not auth.is_admin(g.user):
         abort(403)
 
@@ -107,6 +112,34 @@ def history():
 @app.get("/admin")
 def admin():
     return render_template("admin.html")
+
+
+@app.get("/account")
+def account():
+    return render_template("account.html")
+
+
+@app.get("/privacy")
+def privacy():
+    return render_template("privacy.html", receiver=explain.receiver())
+
+
+# --- signing in with a fingerprint: open to everyone, because nobody is signed in yet ---
+
+@app.post("/login/passkey/options")
+@limiter.limit("20 per minute")
+def passkey_sign_in_options():
+    return passkeys.sign_in_options()
+
+
+@app.post("/login/passkey")
+@limiter.limit("20 per minute")
+def passkey_sign_in():
+    try:
+        return {"token": auth.login_token(passkeys.sign_in(request.get_json(silent=True)))}
+    except (passkeys.Refused, auth.NotSignedIn) as error:
+        app.logger.info("Fingerprint sign-in refused: %s", error)
+        return problem(401, "That fingerprint sign-in is not set up here, or it was turned off. Please sign in another way.")
 
 
 # --- private data ---
@@ -156,6 +189,50 @@ def my_history():
     return {"assessments": [{"created": row["created"].isoformat(), **{k: row[k] for k in shown}} for row in rows]}
 
 
+@app.delete("/api/history")
+def delete_history():
+    return {"deleted": store.delete_all("assessments", g.user["uid"])}
+
+
+def signed_in_recently():
+    return time.time() - g.user.get("auth_time", 0) <= RECENT
+
+
+@app.get("/api/account")
+def my_account():
+    return {"passkeys": len(store.passkeys(g.user["uid"]))}
+
+
+@app.delete("/api/account")
+def delete_account():
+    """The login goes last. If anything before it fails, the person can still sign in and try again."""
+    if not signed_in_recently():
+        return problem(403, "To protect your account, please sign in again before you delete it.", reason="sign_in_again")
+    uid = g.user["uid"]
+    store.delete_all("passkeys", uid)
+    store.delete_all("assessments", uid)
+    auth.delete_user(uid)
+    return {"deleted": True}
+
+
+@app.post("/api/passkeys/options")
+def passkey_options():
+    if not signed_in_recently():
+        return problem(403, "To protect your account, please sign in again before you turn this on.", reason="sign_in_again")
+    return passkeys.enrol_options(g.user["uid"], g.user.get("email") or "Your account")
+
+
+@app.post("/api/passkeys")
+def add_passkey():
+    passkeys.enrol(g.user["uid"], request.get_json(silent=True))
+    return {"saved": True}
+
+
+@app.delete("/api/passkeys")
+def delete_passkeys():
+    return {"deleted": store.delete_all("passkeys", g.user["uid"])}
+
+
 @app.get("/api/admin/stats")
 def admin_stats():
     """Totals only. No answers, ids or emails leave the server."""
@@ -182,9 +259,13 @@ def admin_stats():
 
 # --- errors: friendly words for the person, details only in the log ---
 
+def wants_data():
+    return request.path.startswith(("/api/", "/login/"))  # the rest are pages for people
+
+
 def problem(code, message=None, **more):
     message = message or MESSAGES.get(code, MESSAGES[500 if code >= 500 else 400])
-    if request.path.startswith("/api/"):
+    if wants_data():
         return {"error": message, **more}, code
     return render_template("error.html", message=message), code
 
@@ -197,6 +278,12 @@ def invalid_answers(error):
 @app.errorhandler(auth.NotSignedIn)
 def not_signed_in(error):
     return problem(401)
+
+
+@app.errorhandler(passkeys.Refused)
+def passkey_refused(error):
+    app.logger.info("Fingerprint set-up refused: %s", error)
+    return problem(400, "Fingerprint sign-in could not be turned on. Please try again.")
 
 
 @app.errorhandler(store.Unavailable)
@@ -230,7 +317,7 @@ def safe_headers(response):
     response.headers["Content-Security-Policy"] = "; ".join(f"{k} {v}" for k, v in policy.items())
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    if request.path.startswith("/api/"):
+    if wants_data():
         response.headers["Cache-Control"] = "no-store"
     return response
 

@@ -10,6 +10,7 @@ import logging
 import os
 import re
 import threading
+from urllib.parse import urlsplit
 
 import requests
 
@@ -63,6 +64,14 @@ def template(result):
     against = f"What weighed against it most: {' and '.join(hurt)}." if hurt else "Nothing in the application raised the risk."
     parts = [text, " ".join([for_text, against] if approve else [against, for_text])]
     return "\n\n".join(parts + result["warnings"])
+
+
+def receiver():
+    """For the privacy page: the computer that is sent the numbers, or None if no language model is used."""
+    provider, base = os.environ.get("LLM_PROVIDER"), os.environ.get("LLM_BASE_URL")
+    if provider not in TIMEOUT:
+        return None
+    return urlsplit(base or OLLAMA_URL).hostname if base or provider == "ollama" else "address not set"
 
 
 def ask_llm(provider, prompt):

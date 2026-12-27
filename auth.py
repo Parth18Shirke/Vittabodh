@@ -46,6 +46,24 @@ def is_admin(claims):
     return claims.get("admin") is True
 
 
+def login_token(uid):
+    """A pass the browser swaps for a normal sign-in. Used after a fingerprint has been checked."""
+    try:
+        blocked = firebase_auth.get_user(uid, firebase_app()).disabled
+    except firebase_auth.UserNotFoundError as error:  # without this check Firebase would bring a deleted account back
+        raise NotSignedIn from error
+    if blocked:
+        raise NotSignedIn
+    return firebase_auth.create_custom_token(uid, app=firebase_app()).decode()
+
+
+def delete_user(uid):
+    try:
+        firebase_auth.delete_user(uid, firebase_app())
+    except firebase_auth.UserNotFoundError:
+        pass  # already gone, which is what was asked for
+
+
 if __name__ == "__main__":
     from dotenv import load_dotenv
 

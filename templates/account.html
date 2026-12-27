@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Your account | VittaBodha{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/account.js"></script>{% endblock %}
+{% macro deletion(id, ask, question, yes, no) %}
+  <div id="{{ id }}">
+    <button class="button quiet danger" data-ask>{{ ask }}</button>
+    <div data-confirm hidden>
+      <p><strong>{{ question }}</strong></p>
+      <p class="actions"><button class="button danger" data-yes>{{ yes }}</button> <button class="button quiet" data-no>{{ no }}</button></p>
+    </div>
+    <p class="help" role="status"></p>
+  </div>
+{% endmacro %}
+{% block content %}
+<section class="wrap reading" data-private hidden>
+  <h1 id="account-title" tabindex="-1">Your account</h1>
+  <p class="lead">Signed in as <strong id="who"></strong></p>
+  <p class="note" id="again" role="alert" hidden><span></span> <button class="text-link">Sign in again</button></p>
+
+  <div class="setting">
+    <div>
+      <h2>Fingerprint sign-in</h2>
+      <p>Next time, sign in on this device with your fingerprint, face or device PIN. Your fingerprint never leaves the device.</p>
+    </div>
+    <div>
+      <p id="fingerprint-state" role="status">Checking.</p>
+      <p class="actions"><button class="button" id="turn-on" hidden>Turn on for this device</button>
+        <button class="button quiet" id="turn-off" hidden>Turn off everywhere</button></p>
+      <p class="error" id="fingerprint-error" role="alert"></p>
+    </div>
+  </div>
+  <div class="setting">
+    <div>
+      <h2>Delete your history</h2>
+      <p>Removes every loan you assessed from our database. Your account stays.</p>
+    </div>
+    {{ deletion("delete-history", "Delete history", "Delete every saved assessment? This cannot be undone.", "Yes, delete them", "Keep them") }}
+  </div>
+  <div class="setting">
+    <div>
+      <h2>Delete your account</h2>
+      <p>Removes your history, your fingerprint sign-in and your login.</p>
+    </div>
+    {{ deletion("delete-account", "Delete account", "Delete your account and everything in it? This cannot be undone.", "Yes, delete my account", "Keep my account") }}
+  </div>
+  <p class="help">See <a href="/privacy">what we keep about you</a>.</p>
+</section>
+{% endblock %}

@@ -18,13 +18,14 @@
   <svg hidden>
     <symbol id="i-approve" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.5 3 3 6-6.5"/></symbol>
     <symbol id="i-decline" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8.5 8.5 7 7m0-7-7 7"/></symbol>
+    <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M3.500 15.500V12a8.500 8.500 0 0 1 14.300-6.200M20 9.200c.3.900.5 1.800.5 2.800 0 2-.1 4-.4 5.800M7 19.200c.3-2.200.4-4.600.4-7.200a4.600 4.600 0 0 1 9.200 0c0 3-.2 6-.8 8.800M12 12c0 3.400-.2 6.600-.9 9.500"/></symbol>
     <symbol id="i-note" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.300v.4"/></symbol>
   </svg>
   <header class="nav">
     <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="30" height="30">VittaBodha</a>
     <nav aria-label="Main">
-      {% for path, name, when in [("/apply", "Assess a loan", "in"), ("/history", "History", "in"), ("/admin", "Admin", "admin")] %}
-      <a href="{{ path }}" data-when="{{ when }}" hidden {% if request.path == path %}aria-current="page"{% endif %}>{{ name }}</a>
+      {% for path, name, when in [("/apply", "Assess", "in"), ("/history", "History", "in"), ("/admin", "Admin", "admin"), ("/account", "Account", "in")] %}
+      <a href="{{ path }}" data-when="{{ when }}" hidden {% if request.path == path %}aria-current="page"{% endif %}>{{ name }}{% if path == "/apply" %}<span class="wide-only">&nbsp;a loan</span>{% endif %}</a>
       {% endfor %}
       <button class="button quiet small" id="sign-out" data-when="in" hidden>Sign out</button>
       <a class="button small" href="/login" data-when="out" hidden>Sign in</a>
@@ -32,7 +33,7 @@
   </header>
   <main id="main">{% block content %}{% endblock %}</main>
   <footer class="footer">
-    <p><strong>Research demo, not credit advice.</strong> Do not use it for a real lending decision.</p>
+    <p><strong>Research demo, not credit advice.</strong> Do not use it for a real lending decision. <a href="/privacy">What we keep about you</a></p>
     <p>Loan data: Lending Club loan dataset for granting models, by Ariza-Garzón, Sanz-Guerrero, Arroyo Gallardo and Lending Club
       (<a href="https://doi.org/10.5281/zenodo.11295916">Zenodo</a>, CC BY 4.0). Fairness data: Default of Credit Card Clients, by I-Cheng Yeh
       (<a href="https://doi.org/10.24432/C55S3H">UCI</a>, CC BY 4.0). Both were cleaned and changed for this project.</p>

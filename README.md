@@ -15,7 +15,7 @@ flowchart LR
   B[Browser] <-->|answers and<br/>login token| A[app.py]
   A <--> S
   A --> E[explain.py<br/>template or LLM]
-  A <--> F[(Firestore<br/>history)]
+  A <--> F[(Firestore<br/>history, public keys)]
 ```
 
 - **One pipeline.** The app loads the exact pipeline that training saved, so both treat an answer the same way.
@@ -25,8 +25,11 @@ flowchart LR
   never raise the risk. Without that rule, the model turned random noise about job length into reasons.
 - **The language model only explains.** It gets the finished numbers, never a name or email. If it is slow, fails, or mentions a
   number it was not given, a fixed template is used instead. By default no language model is used at all.
-- **The server checks everything.** It verifies the Firebase token on every private route, checks the admin role itself, and
-  checks every answer. Browsers cannot reach the database.
+- **The server checks everything.** It verifies the Firebase token and a confirmed email on every private route, checks the admin
+  role itself, and checks every answer. Browsers cannot reach the database.
+- **Fingerprint sign-in without fingerprints.** After signing in once, people can turn on a passkey and use their fingerprint, face or
+  device PIN next time. The device signs a one-time code and the server checks it with a public key, which is all it stores.
+- **People can leave.** Anyone can delete their history or their whole account. The privacy page lists what is stored, where, and for how long.
 
 ## Results
 
@@ -97,9 +100,10 @@ python app.py                     # after filling in the Firebase web config in 
 
 Then open http://localhost:5000. Two parts are optional:
 
-- **History and admin page.** Create a service account key in Firebase (Project settings, Service accounts), keep the file outside
+- **History, admin page, deleting data and fingerprint sign-in.** Create a service account key in Firebase (Project settings, Service accounts), keep the file outside
   this folder, and put its path in `.env`. Create a Firestore database and paste in `firestore.rules`. Then run
   `python auth.py admin you@example.com` to make yourself an admin, and sign in again.
+  Fingerprint sign-in works at http://localhost:5000, not at 127.0.0.1. For another address, set `APP_ORIGIN` in `.env`.
 - **Language model.** Set `LLM_PROVIDER` to `ollama` (runs on your computer) or `hosted` (any service with an OpenAI-style chat
   address), and fill in the other `LLM_` lines.
 

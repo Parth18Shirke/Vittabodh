@@ -2,7 +2,7 @@
 import io
 import json
 import re
-from datetime import datetime, timedelta, timezone
+import time
 
 import pytest
 import requests
@@ -13,45 +13,20 @@ import auth
 import explain
 import scoring
 import store
+from tests.fakes import FakeFirestore
 from tests.test_scoring import TYPICAL
 
 PRIVATE = [
     ("POST", "/api/assess"), ("POST", "/api/explanation"), ("POST", "/api/report"),
-    ("GET", "/api/history"), ("GET", "/api/admin/stats"),
+    ("GET", "/api/history"), ("DELETE", "/api/history"), ("GET", "/api/admin/stats"),
+    ("GET", "/api/account"), ("DELETE", "/api/account"),
+    ("POST", "/api/passkeys/options"), ("POST", "/api/passkeys"), ("DELETE", "/api/passkeys"),
 ]
 PEOPLE = {
-    "asha-token": {"uid": "asha", "email": "asha@example.com", "name": "Asha"},
-    "ben-token": {"uid": "ben"},
-    "admin-token": {"uid": "boss", "admin": True},
+    "asha-token": {"uid": "asha", "email": "asha@example.com", "name": "Asha", "email_verified": True, "auth_time": time.time()},
+    "ben-token": {"uid": "ben", "email_verified": True, "auth_time": time.time()},
+    "admin-token": {"uid": "boss", "admin": True, "email_verified": True},
 }
-
-
-class FakeFirestore:
-    """Just the few Firestore calls store.py makes, kept in a list."""
-
-    def __init__(self, rows=None, order=None):
-        self.rows, self.order = [] if rows is None else rows, order
-
-    def collection(self, name):
-        assert name == "assessments"
-        return self
-
-    def add(self, row, timeout):
-        clock = datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(minutes=len(self.rows))
-        self.rows.append({k: clock if v is store.SERVER_TIMESTAMP else v for k, v in row.items()})
-
-    def where(self, filter):
-        return FakeFirestore([r for r in self.rows if r[filter.field_path] == filter.value])
-
-    def order_by(self, field, direction):
-        assert direction == "DESCENDING"
-        return FakeFirestore(sorted(self.rows, key=lambda r: r[field], reverse=True))
-
-    def limit(self, n):
-        return FakeFirestore(self.rows[:n])
-
-    def stream(self, timeout):
-        return [type("Snapshot", (), {"to_dict": lambda self, r=r: dict(r)})() for r in self.rows]
 
 
 @pytest.fixture
@@ -105,7 +80,7 @@ def test_admin_page_data_is_refused_to_normal_users(client):
 
 @pytest.mark.parametrize("claim", ["true", 1, "yes", None, {}])
 def test_only_a_real_true_makes_an_admin(client, monkeypatch, claim):
-    monkeypatch.setitem(PEOPLE, "odd-token", {"uid": "odd", "admin": claim})
+    monkeypatch.setitem(PEOPLE, "odd-token", {"uid": "odd", "admin": claim, "email_verified": True})
     assert call(client, "GET", "/api/admin/stats", token="odd-token").status_code == 403
 
 
@@ -333,7 +308,7 @@ def test_one_person_cannot_flood_the_language_model(client):
     assert call(client, "POST", "/api/explanation", TYPICAL, token="ben-token").status_code == 200
 
 
-@pytest.mark.parametrize("path", ["/", "/login", "/apply", "/history", "/admin"])
+@pytest.mark.parametrize("path", ["/", "/login", "/apply", "/history", "/admin", "/account", "/privacy"])
 def test_pages_load_with_safe_headers(client, path):
     reply = client.get(path)
     assert reply.status_code == 200
@@ -361,7 +336,7 @@ def test_home_page_numbers_come_from_the_results_files(client):
 def test_no_server_secret_reaches_the_browser(client, monkeypatch):
     monkeypatch.setenv("LLM_API_KEY", "sk-private-value")
     monkeypatch.setenv("FIREBASE_SERVICE_ACCOUNT_PATH", "C:/keys/private-file.json")
-    for path in ("/", "/login", "/apply", "/history", "/admin"):
+    for path in ("/", "/login", "/apply", "/history", "/admin", "/account", "/privacy"):
         page = client.get(path).text
         assert "sk-private-value" not in page and "private-file" not in page
 
@@ -378,7 +353,7 @@ def test_pages_keep_the_order_the_model_code_uses(client):
     assert list(call(client, "POST", "/api/assess", TYPICAL).json["result"]["elrs"]["pillars"]) == list(scoring.PILLARS)
 
 
-@pytest.mark.parametrize("path", ["/", "/login", "/apply", "/history", "/admin"])
+@pytest.mark.parametrize("path", ["/", "/login", "/apply", "/history", "/admin", "/account", "/privacy"])
 def test_headings_and_table_headers_work_for_screen_readers(client, path):
     page = client.get(path).text
     levels = [int(n) for n in re.findall(r"<h([1-6])", page)]

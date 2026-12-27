@@ -1,11 +1,13 @@
 import {
-  createUserWithEmailAndPassword, GoogleAuthProvider, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup,
+  createUserWithEmailAndPassword, GoogleAuthProvider, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword,
+  signInWithPopup, signOut,
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { auth } from "/static/js/app.js";
+import { auth, firstAnswer, Friendly } from "/static/js/app.js";
+import { available, fingerprintSignIn } from "/static/js/passkey.js";
 
 const $ = (id) => document.getElementById(id);
 const wanted = new URLSearchParams(location.search).get("next");
-const next = ["/apply", "/history", "/admin"].includes(wanted) ? wanted : "/apply";
+const next = ["/apply", "/history", "/admin", "/account"].includes(wanted) ? wanted : "/apply";
 let creating = false;
 
 const MESSAGES = {
@@ -24,35 +26,84 @@ const MESSAGES = {
   "auth/network-request-failed": "We could not reach the sign-in service. Check your connection.",
 };
 
+function say(text, look = "error") {
+  for (const node of [$("login-error"), $("check-error")]) { // only one of them is on screen
+    node.textContent = text;
+    node.className = look;
+  }
+}
+
 async function attempt(action) {
-  $("login-error").textContent = "";
-  $("login-submit").disabled = $("google").disabled = true;
+  const buttons = document.querySelectorAll("main .button");
+  say("");
+  for (const button of buttons) button.disabled = true;
   try {
     await action();
   } catch (error) {
     console.error(error.code ?? error);
-    $("login-error").textContent = MESSAGES[error.code] ?? "Sign-in did not work. Please try again.";
+    say(error instanceof Friendly ? error.message : MESSAGES[error.code] ?? "Sign-in did not work. Please try again.");
   }
-  $("login-submit").disabled = $("google").disabled = false;
+  for (const button of buttons) button.disabled = false;
+}
+
+function showCheckEmail(open) {
+  $("check-email").hidden = !open;
+  $("login-form").hidden = $("login-intro").hidden = open;
+  $("login-title").textContent = open ? "Check your email" : creating ? "Create an account" : "Sign in";
+}
+
+/** Go on to the app, or first ask the person to prove that the email is theirs. */
+async function enter() {
+  const { claims } = await auth.currentUser.getIdTokenResult(true); // a fresh token, because the link may just have been opened
+  if (claims.email_verified === true) {
+    location.replace(next);
+    return true;
+  }
+  $("sent-to").textContent = auth.currentUser.email;
+  showCheckEmail(true);
+  return false;
+}
+
+async function enterOrSendEmail() {
+  if (!(await enter())) await sendEmailVerification(auth.currentUser);
 }
 
 $("login-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  const enter = creating ? createUserWithEmailAndPassword : signInWithEmailAndPassword;
+  const signIn = creating ? createUserWithEmailAndPassword : signInWithEmailAndPassword;
   attempt(async () => {
-    await enter(auth, $("email").value.trim(), $("password").value);
-    location.replace(next);
+    await signIn(auth, $("email").value.trim(), $("password").value);
+    await enterOrSendEmail();
   });
 });
 
 $("google").addEventListener("click", () => attempt(async () => {
   await signInWithPopup(auth, new GoogleAuthProvider());
-  location.replace(next);
+  await enterOrSendEmail();
+}));
+
+$("fingerprint").addEventListener("click", () => attempt(async () => {
+  await fingerprintSignIn();
+  await enterOrSendEmail();
+}));
+
+$("opened").addEventListener("click", () => attempt(async () => {
+  if (!(await enter())) throw new Friendly("We cannot see it yet. Open the link in the email first, then try again.");
+}));
+
+$("send-again").addEventListener("click", () => attempt(async () => {
+  await sendEmailVerification(auth.currentUser);
+  say("Sent. It can take a few minutes to arrive.", "help");
+}));
+
+$("other-email").addEventListener("click", () => attempt(async () => {
+  await signOut(auth);
+  showCheckEmail(false);
 }));
 
 $("reset").addEventListener("click", () => attempt(async () => {
   await sendPasswordResetEmail(auth, $("email").value.trim());
-  $("login-error").textContent = "If that email has an account, a reset link is on its way.";
+  say("If that email has an account, a reset link is on its way.", "help");
 }));
 
 $("switch-mode").addEventListener("click", () => {
@@ -61,5 +112,8 @@ $("switch-mode").addEventListener("click", () => {
   $("switch-mode").textContent = creating ? "I already have an account" : "Create an account";
   $("password").autocomplete = creating ? "new-password" : "current-password";
   $("reset").hidden = creating;
-  $("login-error").textContent = "";
+  say("");
 });
+
+available().then((possible) => { $("fingerprint").hidden = $("fingerprint-help").hidden = !possible; });
+if ((await firstAnswer).person) attempt(enter); // already signed in: go on, or finish confirming the email
