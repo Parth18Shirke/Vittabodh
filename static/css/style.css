@@ -19,7 +19,7 @@ main { flex: 1; }
 h1, h2, h3 { font-family: "Space Grotesk", Inter, sans-serif; color: var(--text-hi); line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; margin: 0; }
 h1 { font-size: 2rem; font-weight: 700; }
 h2 { font-size: 1.5rem; font-weight: 600; }
-h3 { font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; }
+h3, .chart-head h2 { font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; }
 p { margin: 0.75rem 0 0; text-wrap: pretty; }
 strong { color: var(--text-hi); font-weight: 600; }
 small { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--text-low); }

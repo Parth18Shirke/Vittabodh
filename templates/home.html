@@ -22,7 +22,7 @@
     <p class="example-text"><strong>A made-up applicant:</strong> ${{ "{:,}".format(applicant.loan_amount) }} to pay off debts, ${{ "{:,}".format(applicant.annual_income) }} yearly income,
       a FICO score of {{ applicant.credit_score }}, renting, and {{ applicant.years_in_job }} years in the job. The model estimates a {{ percent(example.risk) }} risk of default
       and would {{ example.decision }} this loan.</p>
-    {% include "_score.html" %}
+    {% set heading = "h2" %}{% include "_score.html" %}
   </div>
 </section>
 

@@ -1,6 +1,6 @@
-{# The score chart, used by the home page example and by a real result. ui.js fills it in. #}
+{# The score chart, used by the home page example and by a real result. ui.js fills it in. The page sets the heading level. #}
 <div class="chart-head">
-  <h3>How the score is built</h3>
+  <{{ heading }}>How the score is built</{{ heading }}>
   <ul class="legend"><li class="helped">Raised the score</li><li class="hurt">Lowered the score</li></ul>
 </div>
 <div class="chart score-chart"><canvas id="score-chart" role="img"></canvas></div>

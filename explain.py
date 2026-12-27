@@ -9,6 +9,7 @@ providers share the same chat format, so one function talks to all of them.
 import logging
 import os
 import re
+import threading
 
 import requests
 
@@ -16,6 +17,8 @@ log = logging.getLogger(__name__)
 
 OLLAMA_URL = "http://localhost:11434/v1"
 TIMEOUT = {"ollama": (3, 60), "hosted": (3, 15)}  # seconds to connect, then to answer
+MAX_WAITING = 2  # requests that may wait for the model at once. More would block the server for everyone else.
+PLACES = threading.BoundedSemaphore(MAX_WAITING)
 
 RULES = """You explain the result of a loan-risk model to the person who applied.
 Write 90 to 140 words in plain, kind English, in two short paragraphs, speaking to them as "you".
@@ -79,7 +82,9 @@ def ask_llm(provider, prompt):
 
 def explain(result):
     provider = os.environ.get("LLM_PROVIDER") or "template"
-    if provider in TIMEOUT:
+    if provider in TIMEOUT and not PLACES.acquire(blocking=False):
+        log.warning("LLM is busy, using the template")
+    elif provider in TIMEOUT:
         try:
             text = ask_llm(provider, build_prompt(result))
             invented = invented_numbers(text, facts(result))
@@ -88,4 +93,6 @@ def explain(result):
             log.warning("LLM text rejected: %s", f"invented numbers {invented}" if invented else "empty")
         except (requests.RequestException, ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
             log.warning("LLM failed, using the template: %s", type(error).__name__)
+        finally:
+            PLACES.release()
     return {"text": template(result), "source": "template"}

@@ -1,3 +1,6 @@
+import threading
+import time
+
 import pytest
 import requests
 
@@ -97,3 +100,31 @@ def test_prompt_holds_only_model_output_even_if_the_result_carries_personal_deta
 
 def test_invented_numbers_are_found():
     assert explain.invented_numbers("risk 24.1% and score 41, plus 7.5%", "risk 24.1%, ELRS 41.0") == ["7.5"]
+
+
+def test_a_slow_language_model_cannot_hold_up_everyone(monkeypatch):
+    result = scoring.score(TYPICAL)
+    release, calls = threading.Event(), []
+
+    def slow(*args, **kwargs):
+        calls.append(1)
+        release.wait(10)
+        raise requests.Timeout
+
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+    monkeypatch.setenv("LLM_MODEL", "some-model")
+    monkeypatch.setattr(requests, "post", slow)
+    waiting = [threading.Thread(target=explain.explain, args=(result,)) for _ in range(explain.MAX_WAITING)]
+    for thread in waiting:
+        thread.start()
+    while len(calls) < explain.MAX_WAITING:
+        time.sleep(0.01)
+    started = time.monotonic()
+    answer = explain.explain(result)
+    took = time.monotonic() - started
+    release.set()
+    for thread in waiting:
+        thread.join()
+    assert answer["source"] == "template" and took < 1 and len(calls) == explain.MAX_WAITING
+    explain.explain(result)  # the places are free again afterwards
+    assert len(calls) == explain.MAX_WAITING + 1

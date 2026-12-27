@@ -44,7 +44,7 @@
       </div>
       <div id="warnings"></div>
       <div class="panel">
-        {% include "_score.html" %}
+        {% set heading = "h3" %}{% include "_score.html" %}
         <p class="help" id="capped" hidden>The score is limited to the range 0 to 100, so the parts add up to more or less than the total.</p>
       </div>
       <div class="reasons">

@@ -1,6 +1,7 @@
 """The web app: who may call what, what is accepted, and that it says exactly what the model says."""
 import io
 import json
+import re
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -375,3 +376,11 @@ def test_pages_keep_the_order_the_model_code_uses(client):
     example = client.get("/").text.split('<script id="example" type="application/json">')[1].split("</script>")[0]
     assert list(json.loads(example)["elrs"]["pillars"]) == list(scoring.PILLARS)
     assert list(call(client, "POST", "/api/assess", TYPICAL).json["result"]["elrs"]["pillars"]) == list(scoring.PILLARS)
+
+
+@pytest.mark.parametrize("path", ["/", "/login", "/apply", "/history", "/admin"])
+def test_headings_and_table_headers_work_for_screen_readers(client, path):
+    page = client.get(path).text
+    levels = [int(n) for n in re.findall(r"<h([1-6])", page)]
+    assert levels[0] == 1 and all(after - before <= 1 for before, after in zip(levels, levels[1:]))
+    assert not re.search(r"<th[^>]*>\s*</th>", page)
