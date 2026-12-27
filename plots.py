@@ -1,4 +1,4 @@
-"""Draw the charts used in the README, only from the saved results files.
+"""Draw the charts and fill in the tables used in the README, only from the saved results files.
 
 Run: .venv\\Scripts\\python plots.py
 """
@@ -117,6 +117,34 @@ def fairness(data):
     save(figure, "fairness.png")
 
 
+def readme_tables(metrics, fairness):
+    """The README tables by name. They go between <!-- name --> and <!-- end -->."""
+    models = ["| Model | ROC-AUC (95% range) | PR-AUC | Precision | Recall | F1 | Brier | Accuracy | Approved |", "|---|---|---|---|---|---|---|---|---|"]
+    for name, r in metrics["test"]["APP"].items():
+        label = MODELS.get(name, "Approve everyone")
+        label = f"**{label} (used in the app)**" if name == metrics["app_winner"] else label
+        spread = "" if name == "dummy" else " ({:.3f} to {:.3f})".format(*r["roc_auc_95"])
+        scores = " | ".join(f"{r[key]:.3f}" for key in ("pr_auc", "precision", "recall", "f1", "brier"))
+        models.append(f"| {label} | {r['roc_auc']:.3f}{spread} | {scores} | {r['accuracy']:.1%} | {r['approval_rate']:.1%} |")
+    with_them, without = fairness["models"]["with_personal_fields"], fairness["models"]["without_personal_fields"]
+    rows = [
+        ("ROC-AUC", *(f"{m['roc_auc']:.3f}" for m in (with_them, without))),
+        ("Approval ratio by gender", *(f"{m['by_gender']['approval_ratio']:.3f}" for m in (with_them, without))),
+        ("Approval ratio by age", *(f"{m['by_age']['approval_ratio']:.3f}" for m in (with_them, without))),
+    ]
+    table = ["| | With gender, age and marital status | Without them |", "|---|---|---|"] + ["| " + " | ".join(row) + " |" for row in rows]
+    return {"model results": "\n".join(models), "fairness results": "\n".join(table)}
+
+
+def update_readme(tables):
+    path = Path("README.md")
+    text = path.read_text(encoding="utf-8")
+    for name, table in tables.items():
+        before, rest = text.split(f"<!-- {name} -->\n")
+        text = f"{before}<!-- {name} -->\n{table}\n<!-- end -->{rest.split('<!-- end -->', 1)[1]}"
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
     metrics = read("metrics.json")
     model_comparison(metrics)
@@ -124,3 +152,4 @@ if __name__ == "__main__":
     tradeoff(metrics)
     unfinished_loans(read("data_summary.json"))
     fairness(read("fairness.json"))
+    update_readme(readme_tables(metrics, read("fairness.json")))
