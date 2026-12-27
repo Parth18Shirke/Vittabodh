@@ -71,6 +71,21 @@ def test_improving_a_field_never_lowers_the_score(field, better):
     assert scoring.score(TYPICAL | {field: better})["elrs"]["total"] >= scoring.score(TYPICAL)["elrs"]["total"]
 
 
+def job_points(application):
+    result = scoring.score(application)
+    return next((r["points"] for r in result["reasons_for"] + result["reasons_against"] if r["field"] == "years_in_job"), 0)
+
+
+def test_more_years_in_the_job_never_raise_the_risk():
+    for application in many_applications()[::4]:
+        risks = [scoring.score(application | {"years_in_job": years})["risk"] for years in range(12)]
+        assert all(later <= earlier + 1e-6 for earlier, later in zip(risks, risks[1:]))  # adding up the points rounds at about 1e-8
+
+
+def test_ten_years_in_the_job_is_never_shown_as_a_reason_against():
+    assert min(job_points(a | {"years_in_job": 10}) for a in many_applications()[::2]) >= 0
+
+
 def test_reasons_are_split_by_direction(scored):
     for _, result in scored:
         assert all(r["points"] > 0 for r in result["reasons_for"])

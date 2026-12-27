@@ -17,7 +17,7 @@ FIELDS = [
     {"name": "credit_score", "label": "Credit score (FICO)", "min": 300, "max": 850,
      "help": "The US FICO score, 300 to 850. An Indian CIBIL score uses a different scale and will not work here."},
     {"name": "years_in_job", "label": "Years in current job", "min": 0, "max": 60, "decimals": True, "optional": True,
-     "help": "Optional. Leave blank if you have no job or prefer not to say."},
+     "help": "Optional. A blank answer lowers the score, because borrowers who left it blank defaulted more often."},
     {"name": "home_ownership", "label": "Your home", "options": {
         "RENT": "Rented", "MORTGAGE": "Owned, with a mortgage", "OWN": "Owned outright", "OTHER": "Something else",
     }},

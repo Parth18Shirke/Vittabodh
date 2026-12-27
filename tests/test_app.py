@@ -384,3 +384,9 @@ def test_headings_and_table_headers_work_for_screen_readers(client, path):
     levels = [int(n) for n in re.findall(r"<h([1-6])", page)]
     assert levels[0] == 1 and all(after - before <= 1 for before, after in zip(levels, levels[1:]))
     assert not re.search(r"<th[^>]*>\s*</th>", page)
+
+
+def test_the_form_says_that_a_blank_job_length_costs_points(client):
+    blank = scoring.score(TYPICAL | {"years_in_job": None})
+    assert blank["elrs"]["total"] < scoring.score(TYPICAL | {"years_in_job": 0})["elrs"]["total"]
+    assert "A blank answer lowers the score" in client.get("/apply").text

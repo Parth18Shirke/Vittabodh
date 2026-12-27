@@ -60,26 +60,26 @@
         }
       },
       "xgboost": {
-        "roc_auc": 0.6407,
-        "pr_auc": 0.235,
+        "roc_auc": 0.6405,
+        "pr_auc": 0.236,
         "brier": 0.1272,
-        "precision": 0.2225,
-        "recall": 0.5682,
-        "f1": 0.3198,
-        "accuracy": 0.6239,
-        "approval_rate": 0.6027,
-        "default_rate_if_approved": 0.1115,
+        "precision": 0.2221,
+        "recall": 0.568,
+        "f1": 0.3193,
+        "accuracy": 0.6232,
+        "approval_rate": 0.602,
+        "default_rate_if_approved": 0.1117,
         "confusion_matrix": {
-          "good_approved": 20118,
-          "good_declined": 11606,
-          "default_approved": 2525,
-          "default_declined": 3322
+          "good_approved": 20093,
+          "good_declined": 11631,
+          "default_approved": 2526,
+          "default_declined": 3321
         },
-        "threshold": 0.1629,
+        "threshold": 0.1625,
         "settings": {
           "max_depth": 4,
           "learning_rate": 0.1,
-          "trees": 245
+          "trees": 296
         }
       },
       "neural_network": {
@@ -149,26 +149,26 @@
         }
       },
       "xgboost": {
-        "roc_auc": 0.6406,
-        "pr_auc": 0.2358,
+        "roc_auc": 0.6401,
+        "pr_auc": 0.2361,
         "brier": 0.1272,
-        "precision": 0.219,
-        "recall": 0.5846,
-        "f1": 0.3186,
-        "accuracy": 0.6108,
-        "approval_rate": 0.5845,
-        "default_rate_if_approved": 0.1106,
+        "precision": 0.2357,
+        "recall": 0.472,
+        "f1": 0.3144,
+        "accuracy": 0.6796,
+        "approval_rate": 0.6883,
+        "default_rate_if_approved": 0.1194,
         "confusion_matrix": {
-          "good_approved": 19532,
-          "good_declined": 12192,
-          "default_approved": 2429,
-          "default_declined": 3418
+          "good_approved": 22772,
+          "good_declined": 8952,
+          "default_approved": 3087,
+          "default_declined": 2760
         },
-        "threshold": 0.16,
+        "threshold": 0.1787,
         "settings": {
-          "max_depth": 3,
+          "max_depth": 5,
           "learning_rate": 0.1,
-          "trees": 252
+          "trees": 136
         }
       },
       "neural_network": {
@@ -201,25 +201,25 @@
   "app_winner": "xgboost",
   "cost_options": {
     "3": {
-      "threshold": 0.2499,
-      "approval_rate": 0.9065,
-      "default_rate_if_approved": 0.1422,
-      "precision": 0.2859,
-      "recall": 0.1717
+      "threshold": 0.2512,
+      "approval_rate": 0.9082,
+      "default_rate_if_approved": 0.1421,
+      "precision": 0.289,
+      "recall": 0.1705
     },
     "5": {
-      "threshold": 0.1629,
-      "approval_rate": 0.6027,
-      "default_rate_if_approved": 0.1115,
-      "precision": 0.2225,
-      "recall": 0.5682
+      "threshold": 0.1625,
+      "approval_rate": 0.602,
+      "default_rate_if_approved": 0.1117,
+      "precision": 0.2221,
+      "recall": 0.568
     },
     "10": {
-      "threshold": 0.0963,
-      "approval_rate": 0.1751,
-      "default_rate_if_approved": 0.0676,
-      "precision": 0.1743,
-      "recall": 0.9239
+      "threshold": 0.093,
+      "approval_rate": 0.1576,
+      "default_rate_if_approved": 0.0645,
+      "precision": 0.1727,
+      "recall": 0.9347
     }
   },
   "test": {
@@ -267,24 +267,24 @@
         ]
       },
       "xgboost": {
-        "roc_auc": 0.6491,
-        "pr_auc": 0.2398,
+        "roc_auc": 0.649,
+        "pr_auc": 0.24,
         "brier": 0.1261,
-        "precision": 0.2257,
-        "recall": 0.5605,
-        "f1": 0.3218,
-        "accuracy": 0.6348,
-        "approval_rate": 0.6161,
-        "default_rate_if_approved": 0.1103,
+        "precision": 0.2249,
+        "recall": 0.56,
+        "f1": 0.3209,
+        "accuracy": 0.6335,
+        "approval_rate": 0.6149,
+        "default_rate_if_approved": 0.1106,
         "confusion_matrix": {
-          "good_approved": 24039,
-          "good_declined": 13038,
-          "default_approved": 2981,
-          "default_declined": 3801
+          "good_approved": 23985,
+          "good_declined": 13092,
+          "default_approved": 2984,
+          "default_declined": 3798
         },
         "roc_auc_95": [
-          0.6422,
-          0.656
+          0.6421,
+          0.6559
         ]
       },
       "neural_network": {
@@ -353,24 +353,24 @@
         ]
       },
       "xgboost": {
-        "roc_auc": 0.6485,
-        "pr_auc": 0.2404,
-        "brier": 0.1261,
-        "precision": 0.2216,
-        "recall": 0.5773,
-        "f1": 0.3203,
-        "accuracy": 0.6212,
-        "approval_rate": 0.5973,
-        "default_rate_if_approved": 0.1094,
+        "roc_auc": 0.6487,
+        "pr_auc": 0.2409,
+        "brier": 0.126,
+        "precision": 0.2399,
+        "recall": 0.4715,
+        "f1": 0.318,
+        "accuracy": 0.6872,
+        "approval_rate": 0.696,
+        "default_rate_if_approved": 0.1174,
         "confusion_matrix": {
-          "good_approved": 23329,
-          "good_declined": 13748,
-          "default_approved": 2867,
-          "default_declined": 3915
+          "good_approved": 26943,
+          "good_declined": 10134,
+          "default_approved": 3584,
+          "default_declined": 3198
         },
         "roc_auc_95": [
-          0.6416,
-          0.6554
+          0.6418,
+          0.6556
         ]
       },
       "neural_network": {
@@ -398,128 +398,128 @@
   },
   "test_cost": {
     "unit": "one declined good customer",
-    "model": 27943,
+    "model": 28012,
     "approve_everyone": 33910,
     "decline_everyone": 37077
   },
   "test_calibration": [
     [
-      0.0591,
-      0.0508
+      0.0592,
+      0.0502
     ],
     [
-      0.0891,
-      0.0803
+      0.0894,
+      0.0796
     ],
     [
-      0.1069,
-      0.0987
+      0.1071,
+      0.1026
     ],
     [
-      0.122,
-      0.1325
+      0.1222,
+      0.1245
     ],
     [
-      0.1366,
-      0.1357
+      0.1367,
+      0.1402
     ],
     [
-      0.1519,
-      0.1528
+      0.1518,
+      0.158
     ],
     [
       0.1693,
-      0.1756
+      0.174
     ],
     [
-      0.1908,
-      0.1956
+      0.1907,
+      0.1959
     ],
     [
-      0.2222,
-      0.2399
+      0.2219,
+      0.2383
     ],
     [
-      0.2901,
-      0.2845
+      0.2913,
+      0.2832
     ]
   ],
   "test_tradeoff": [
     [
       0.05,
-      0.0433
+      0.0411
     ],
     [
       0.1,
-      0.0509
+      0.0502
     ],
     [
       0.15,
-      0.0573
+      0.0582
     ],
     [
       0.2,
-      0.0656
+      0.0649
     ],
     [
       0.25,
-      0.0703
+      0.0726
     ],
     [
       0.3,
-      0.0766
+      0.0774
     ],
     [
       0.35,
-      0.0837
+      0.0833
     ],
     [
       0.4,
-      0.0906
+      0.0892
     ],
     [
       0.45,
-      0.0951
+      0.0952
     ],
     [
       0.5,
-      0.0995
+      0.0994
     ],
     [
       0.55,
-      0.1043
+      0.1047
     ],
     [
       0.6,
-      0.1085
+      0.1092
     ],
     [
       0.65,
-      0.1139
+      0.1132
     ],
     [
       0.7,
-      0.118
+      0.1184
     ],
     [
       0.75,
-      0.1227
+      0.1222
     ],
     [
       0.8,
-      0.1277
+      0.1281
     ],
     [
       0.85,
-      0.134
+      0.1336
     ],
     [
       0.9,
-      0.1402
+      0.1403
     ],
     [
       0.95,
-      0.1468
+      0.1466
     ],
     [
       1.0,

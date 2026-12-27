@@ -21,6 +21,8 @@ flowchart LR
 - **One pipeline.** The app loads the exact pipeline that training saved, so both treat an answer the same way.
 - **The score cannot contradict the decision.** ELRS (Explainable Loan Risk Score) runs from 0 to 100, and 50 is always the
   cut-off. Each time the odds of default double, the score drops by 15 points. The points come from TreeSHAP and add up to the score.
+- **The model must follow common sense.** A better credit score, more income, less debt, a smaller loan or more years in the job can
+  never raise the risk. Without that rule, the model turned random noise about job length into reasons.
 - **The language model only explains.** It gets the finished numbers, never a name or email. If it is slow, fails, or mentions a
   number it was not given, a fixed template is used instead. By default no language model is used at all.
 - **The server checks everything.** It verifies the Firebase token on every private route, checks the admin role itself, and
@@ -29,15 +31,17 @@ flowchart LR
 ## Results
 
 Models were trained on loans issued up to June 2013, tuned on July to September, and tested on 43,859 loans from October to
-December 2013. The test loans were opened only after every choice was made. (That run was repeated once, to fix a bug in the
-"approve everyone" row. The other rows came out identical.) A positive is a loan that went unpaid.
+December 2013. The test loans were first opened after every choice was made. That run was then repeated twice, and both times are
+worth knowing about: once to fix a bug in the "approve everyone" row, and once after adding the rule that more years in a job can
+never raise the risk. The rule was chosen on validation data. It moved the app model's test ROC-AUC from 0.6491 to 0.6490.
+A positive is a loan that went unpaid.
 
 <!-- model results -->
 | Model | ROC-AUC (95% range) | PR-AUC | Precision | Recall | F1 | Brier | Accuracy | Approved |
 |---|---|---|---|---|---|---|---|---|
 | Approve everyone | 0.500 | 0.155 | 0.000 | 0.000 | 0.000 | 0.131 | 84.5% | 100.0% |
 | Logistic regression | 0.647 (0.640 to 0.654) | 0.239 | 0.229 | 0.516 | 0.317 | 0.126 | 65.6% | 65.1% |
-| **XGBoost (used in the app)** | 0.649 (0.642 to 0.656) | 0.240 | 0.226 | 0.560 | 0.322 | 0.126 | 63.5% | 61.6% |
+| **XGBoost (used in the app)** | 0.649 (0.642 to 0.656) | 0.240 | 0.225 | 0.560 | 0.321 | 0.126 | 63.3% | 61.5% |
 | Neural network | 0.650 (0.643 to 0.657) | 0.240 | 0.223 | 0.575 | 0.322 | 0.126 | 62.5% | 60.2% |
 <!-- end -->
 
@@ -47,9 +51,9 @@ questions, and people who repay often look like people who do not.
 - **Why XGBoost?** The network scored slightly higher on validation data, but the gap was too small to be more than chance (DeLong
   test). The rule, set before the test, was that a simpler model wins a tie.
 - **Why is accuracy lower than approving everyone?** The cut-off assumes that one unpaid loan costs as much as turning away five
-  good customers. That 5 to 1 ratio is my assumption, not data. Under it, the model's mistakes cost 27,943 units,
+  good customers. That 5 to 1 ratio is my assumption, not data. Under it, the model's mistakes cost 28,012 units,
   against 33,910 for approving everyone.
-- **What does it change?** It approves 61.6% of loans, and 11.0% of those go unpaid. If everyone were approved, 15.5% would.
+- **What does it change?** It approves 61.5% of loans, and 11.1% of those go unpaid. If everyone were approved, 15.5% would.
 
 ![Predicted risk against what really happened](results/calibration.png)
 

@@ -38,7 +38,10 @@ OTHER_COST_RATIOS = [3, 10]
 SIMPLEST_FIRST = ["logistic_regression", "xgboost", "neural_network"]
 
 # Common sense the model must respect, so it can never tell someone that a better credit score hurt them.
-DIRECTIONS = {"credit_score": -1, "annual_income": -1, "debt_to_income": 1, "loan_amount": 1, "loan_to_income": 1}
+# Defaults are flat across years_in_job, so without its rule the model turned noise into reasons.
+DIRECTIONS = {
+    "credit_score": -1, "annual_income": -1, "years_in_job": -1, "debt_to_income": 1, "loan_amount": 1, "loan_to_income": 1,
+}
 
 
 def split_by_date(loans):
