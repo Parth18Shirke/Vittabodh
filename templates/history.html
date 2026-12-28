@@ -1,17 +1,20 @@
 {% extends "base.html" %}
 {% block title %}History | VittaBodha{% endblock %}
-{% block scripts %}<script id="purposes" type="application/json">{{ purposes|tojson }}</script>
+{% block scripts %}<script id="phrases" type="application/json">{{ phrases|tojson }}</script>
   <script type="module" src="/static/js/history.js"></script>{% endblock %}
 {% block content %}
-<section class="wrap" data-private hidden>
-  <h1>Your past assessments</h1>
-  <p class="lead">Your latest 50. Open one to see the full result again or to change an answer.</p>
-  <p id="status" role="status">Loading your assessments.</p>
-  <div class="scroll" id="list" hidden>
-    <table>
-      <thead><tr><th scope="col">Date</th><th scope="col" class="number">Loan</th><th scope="col" class="wide-only">Purpose</th><th scope="col" class="number">Risk of default</th><th scope="col" class="number wide-only">ELRS</th><th scope="col">Decision</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead>
-      <tbody></tbody>
-    </table>
+<p class="waiting" role="status">Opening your history</p>
+<section class="wide" data-private hidden>
+  <div class="page-head">
+    <h1>Loans you saved</h1>
+    <p id="status" role="status">Loading your loans.</p>
+  </div>
+  <div id="list" hidden>
+    <div class="strip" aria-hidden="true">
+      <p class="ends"><span>0 risky</span><span>Cut-off 50</span><span>100 safe</span></p>
+      <div class="strip-line" id="dots"><i class="cut"></i></div>
+    </div>
+    <ul class="loans" id="loans"></ul>
   </div>
 </section>
 {% endblock %}

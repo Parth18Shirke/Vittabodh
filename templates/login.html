@@ -2,30 +2,40 @@
 {% block title %}Sign in | VittaBodha{% endblock %}
 {% block scripts %}<script type="module" src="/static/js/login.js"></script>{% endblock %}
 {% block content %}
-<section class="wrap narrow">
-  <h1 id="login-title">Sign in</h1>
-  <p id="login-intro">Your assessments are saved under your account. Other users cannot see them. <a href="/privacy">What we keep about you</a></p>
-  <div id="check-email" class="panel" hidden>
-    <p>Open the link in the email we send to <strong id="sent-to"></strong> and press the button on the page it opens. Then come back here.</p>
-    <p class="actions"><button class="button" id="opened">I have done that</button> <button class="button quiet" id="send-again">Send it again</button></p>
-    <p class="help">No email? Look in your spam folder too. Wrong address? <button class="text-link" id="other-email">Use another email</button></p>
-    <p class="error" id="check-error" role="alert"></p>
+<section class="wide entry">
+  <div class="entry-form">
+    <h1 id="login-title">Sign in</h1>
+    <p id="login-intro">Loans you save stay under your account. Other users cannot see them. <a href="/privacy">What we keep about you</a></p>
+    <div id="check-email" hidden>
+      <p>Open the link in the email we send to <strong id="sent-to"></strong> and press the button on the page it opens. Then come back here.</p>
+      <p class="actions"><button class="button" id="opened">I have done that</button> <button class="button quiet" id="send-again">Send it again</button></p>
+      <p class="help">No email? Look in your spam folder too. Wrong address? <button class="text-link" id="other-email">Use another email</button></p>
+      <p class="error" id="check-error" role="alert"></p>
+    </div>
+    <form id="login-form" class="stack" novalidate>
+      <button type="button" class="button quiet" id="google">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M46.1 24.5c0-1.600-.1-3.100-.4-4.5H24v8.5h12.400a10.600 10.600 0 0 1-4.600 7v5.700h7.400c4.400-4 6.900-9.900 6.900-16.700z"/><path fill="#34A853" d="M24 47c6.200 0 11.400-2 15.200-5.600l-7.400-5.700c-2 1.400-4.700 2.200-7.800 2.200-6 0-11.100-4-12.900-9.500H3.500v5.900A23 23 0 0 0 24 47z"/><path fill="#FBBC05" d="M11.100 28.400a13.800 13.800 0 0 1 0-8.800v-5.900H3.500a23 23 0 0 0 0 20.600z"/><path fill="#EA4335" d="M24 10.100c3.400 0 6.400 1.200 8.800 3.400l6.500-6.500A23 23 0 0 0 3.500 13.700l7.600 5.900C12.900 14.100 18 10.100 24 10.100z"/></svg>
+        Continue with Google</button>
+      <button type="button" class="button quiet" id="fingerprint" aria-describedby="fingerprint-help" hidden><svg class="icon" aria-hidden="true"><use href="#i-fingerprint"></use></svg>Sign in with fingerprint</button>
+      <p class="help" id="fingerprint-help" hidden>Your face or device PIN works too. First sign in once and turn it on under Account.</p>
+      <p class="or">or use your email</p>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <p class="error" id="login-error" role="alert"></p>
+      <button class="button" id="login-submit">Sign in</button>
+      <p class="between"><button type="button" class="text-link" id="switch-mode">Create an account</button>
+        <button type="button" class="text-link" id="reset">Forgot password?</button></p>
+    </form>
   </div>
-  <form id="login-form" class="panel stack" novalidate>
-    <button type="button" class="button white" id="google">
-      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M46.1 24.5c0-1.600-.1-3.100-.4-4.5H24v8.5h12.400a10.600 10.600 0 0 1-4.600 7v5.700h7.400c4.400-4 6.900-9.900 6.900-16.700z"/><path fill="#34A853" d="M24 47c6.200 0 11.400-2 15.200-5.600l-7.400-5.700c-2 1.400-4.700 2.200-7.800 2.200-6 0-11.100-4-12.900-9.5H3.5v5.900A23 23 0 0 0 24 47z"/><path fill="#FBBC05" d="M11.100 28.400a13.800 13.800 0 0 1 0-8.800v-5.900H3.5a23 23 0 0 0 0 20.600z"/><path fill="#EA4335" d="M24 10.100c3.400 0 6.400 1.200 8.800 3.400l6.5-6.5A23 23 0 0 0 3.5 13.700l7.600 5.900C12.900 14.100 18 10.100 24 10.100z"/></svg>
-      Continue with Google</button>
-    <button type="button" class="button quiet" id="fingerprint" aria-describedby="fingerprint-help" hidden><svg class="icon" aria-hidden="true"><use href="#i-fingerprint"></use></svg>Sign in with fingerprint</button>
-    <p class="help" id="fingerprint-help" hidden>Your face or device PIN works too. First sign in once and turn it on under Account.</p>
-    <p class="or">or use your email</p>
-    <label for="email">Email</label>
-    <input id="email" type="email" autocomplete="email" required>
-    <label for="password">Password</label>
-    <input id="password" type="password" autocomplete="current-password" required>
-    <p class="error" id="login-error" role="alert"></p>
-    <button class="button" id="login-submit">Sign in</button>
-    <p class="between"><button type="button" class="text-link" id="switch-mode">Create an account</button>
-      <button type="button" class="text-link" id="reset">Forgot password?</button></p>
-  </form>
+  <div class="mosaic">
+    <p class="credit">Credit health <small>Your FICO score</small></p>
+    <p class="debt">Debt burden <small>The loan and your other debts, next to your income</small></p>
+    <p class="income">Income and stability <small>What you earn, and years in the job</small></p>
+    <p class="purpose">Profile risk <small>What the loan is for</small></p>
+    <p class="home">Assets <small>Whether you rent or own</small></p>
+    <p class="brand-tile">Five parts, one score, every point shown.</p>
+  </div>
 </section>
 {% endblock %}

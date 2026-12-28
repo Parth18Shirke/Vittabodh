@@ -31,6 +31,7 @@ PILLARS = {
     "Debt Burden": ["debt_to_income", "loan_amount", "loan_to_income"],
     "Profile Risk": ["purpose"],
 }
+PILLAR_OF = {field: pillar for pillar, fields in PILLARS.items() for field in fields}
 LABELS = {
     "credit_score": "Credit score (FICO)",
     "annual_income": "Yearly income",
@@ -94,7 +95,7 @@ def score(application):
     start = 50 + POINTS_PER_LOG_ODDS * (log_odds(threshold) - (slope * base + intercept))
 
     reasons = [
-        {"field": f, "label": LABELS[f], "value": shown_value(f, application), "points": round(p, 1)}
+        {"field": f, "pillar": PILLAR_OF[f], "label": LABELS[f], "value": shown_value(f, application), "points": round(p, 1)}
         for f, p in sorted(points.items(), key=lambda item: -abs(item[1])) if abs(p) >= 0.05
     ]
     return {

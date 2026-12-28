@@ -3,70 +3,86 @@
 {% set everyone = metrics.split.test.default_rate %}
 {% set before, after = fairness.models.with_personal_fields, fairness.models.without_personal_fields %}
 {% macro percent(x) %}{{ "%.1f%%"|format(x * 100) }}{% endmacro %}
+{% macro hundred(share, text) %}
+{% set unpaid = (share * 100)|round|int %}
+<figure>
+  <svg viewBox="0 0 398 158" role="img" aria-label="About {{ unpaid }} of 100 loans go unpaid">
+    {% for i in range(100) %}<circle class="{{ 'unpaid' if i < unpaid else 'repaid' }}" cx="{{ (i // 5) * 20 + 9 }}" cy="{{ (i % 5) * 34 + 11 }}" r="{{ 8.500 if i < unpaid else 7 }}"/>{% endfor %}
+  </svg>
+  <figcaption>{{ text }}</figcaption>
+</figure>
+{% endmacro %}
 {% block title %}VittaBodha: see why a loan model says yes or no{% endblock %}
 {% block scripts %}
-  <script defer src="/static/js/chart.umd.js"></script>
-  <script id="example" type="application/json">{{ example|tojson }}</script>
-  <script type="module" src="/static/js/ui.js"></script>
+  <script id="examples" type="application/json">{{ examples|tojson }}</script>
+  <script id="phrases" type="application/json">{{ phrases|tojson }}</script>
+  <script type="module" src="/static/js/home.js"></script>
 {% endblock %}
 {% block content %}
-<section class="hero wrap">
+<section class="wide hero">
+  <h1>See why a loan model says yes or no</h1>
   <div>
-    <h1>See why a loan model says yes or no</h1>
     <p class="lead">VittaBodha estimates the risk that a loan goes unpaid, then shows every point behind the answer.
       It learned from {{ "{:,}".format(metrics.split.train.loans) }} real US loans and was tested on
       {{ "{:,}".format(metrics.split.test.loans) }} later ones.</p>
-    <p class="actions"><a class="button" href="/apply">Assess a loan</a> <a class="text-link" href="#proof">How good is it?</a></p>
-  </div>
-  <div class="panel">
-    <p class="example-text"><strong>A made-up applicant:</strong> ${{ "{:,}".format(applicant.loan_amount) }} to pay off debts, ${{ "{:,}".format(applicant.annual_income) }} yearly income,
-      a FICO score of {{ applicant.credit_score }}, renting, and {{ applicant.years_in_job }} years in the job. The model estimates a {{ percent(example.risk) }} risk of default
-      and would {{ example.decision }} this loan.</p>
-    {% set heading = "h2" %}{% include "_score.html" %}
+    <p class="actions"><a class="button" href="/apply">Assess your own loan</a> <a class="button quiet" href="#proof">How good is it?</a></p>
   </div>
 </section>
 
-<section class="wrap split" id="proof">
+<section class="wide stage" aria-label="Try it">
+  <div class="intro">
+    <p class="sentence" id="sentence"></p>
+    <p class="hint">A made-up loan with the model's real answer. Press a yellow answer to change it.</p>
+  </div>
+  {% set start = examples[0].result %}{% include "_result.html" %}
+  <p class="sr-only" id="announce" role="status"></p>
+</section>
+
+<section class="wide split" id="proof">
   <div>
     <h2>Better than approving everyone, far from perfect</h2>
     <p>People who repay and people who do not often look alike on an application form. None of the models we tried could tell them apart well,
       and we show that instead of hiding it.</p>
-    <p>Accuracy is not in the table for a reason. Approving everyone would be right {{ percent(metrics.test.APP.dummy.accuracy) }} of the time
-      and still be useless.</p>
+    <div class="hundreds">
+      {{ hundred(model.default_rate_if_approved, percent(model.default_rate_if_approved) ~ " of the loans the model approved went unpaid.") }}
+      {{ hundred(everyone, "Approve everyone, and " ~ percent(everyone) ~ " go unpaid.") }}
+    </div>
+    <p class="help">One dot is one loan in a hundred, rounded.</p>
   </div>
-  <div class="scroll">
-    <table>
-      <thead><tr><th scope="col">On {{ "{:,}".format(metrics.split.test.loans) }} loans it had never seen</th><th scope="col" class="number">Model</th><th scope="col" class="number">Approve everyone</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Sorting risky from safe (ROC-AUC)<small>0.5 is guessing, 1 is perfect</small></th><td class="number">{{ "%.3f"|format(model.roc_auc) }}</td><td class="number">{{ "%.3f"|format(metrics.test.APP.dummy.roc_auc) }}</td></tr>
-        <tr><th scope="row">Loans approved</th><td class="number">{{ percent(model.approval_rate) }}</td><td class="number">100%</td></tr>
-        <tr><th scope="row">Approved loans that went unpaid</th><td class="number">{{ percent(model.default_rate_if_approved) }}</td><td class="number">{{ percent(everyone) }}</td></tr>
-        <tr><th scope="row">Total cost of mistakes<small>If one unpaid loan costs as much as {{ metrics.cost_ratio }} good customers turned away. That is our assumption.</small></th><td class="number">{{ "{:,}".format(metrics.test_cost.model) }}</td><td class="number">{{ "{:,}".format(metrics.test_cost.approve_everyone) }}</td></tr>
-      </tbody>
-    </table>
+  <div class="panel">
+    <div class="scroll" tabindex="0" role="region" aria-label="Test results">
+      <table>
+        <thead><tr><th scope="col">On {{ "{:,}".format(metrics.split.test.loans) }} loans it had never seen</th><th scope="col" class="number">Model</th><th scope="col" class="number">Approve everyone</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Sorting risky from safe (ROC-AUC)<small>0.5 is guessing, 1 is perfect</small></th><td class="number">{{ "%.3f"|format(model.roc_auc) }}</td><td class="number">{{ "%.3f"|format(metrics.test.APP.dummy.roc_auc) }}</td></tr>
+          <tr><th scope="row">Loans approved</th><td class="number">{{ percent(model.approval_rate) }}</td><td class="number">100%</td></tr>
+          <tr><th scope="row">Approved loans that went unpaid</th><td class="number">{{ percent(model.default_rate_if_approved) }}</td><td class="number">{{ percent(everyone) }}</td></tr>
+          <tr><th scope="row">Total cost of mistakes<small>If one unpaid loan costs as much as {{ metrics.cost_ratio }} good customers turned away. That is our assumption.</small></th><td class="number">{{ "{:,}".format(metrics.test_cost.model) }}</td><td class="number">{{ "{:,}".format(metrics.test_cost.approve_everyone) }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="help">Accuracy is not in the table for a reason. Approving everyone would be right {{ percent(metrics.test.APP.dummy.accuracy) }} of the time and still be useless.</p>
   </div>
 </section>
 
-<section class="wrap split">
-  <div>
-    <h2>Is it fair?</h2>
-    <p>The loan data has no gender or age, so we cannot measure bias in this model. We say so rather than claim it is fair.</p>
-  </div>
-  <div class="prose">
-    <p>To study the question we trained a separate model on {{ "{:,}".format(fairness.people) }} credit card customers in Taiwan, where both are recorded.
-      With gender, age and marital status as inputs, the least approved age group was approved {{ percent(before.by_age.approval_ratio) }} as often as the most approved one.
+<section class="wide fair">
+  <h2>Is it fair? We cannot measure that here, so we do not claim it</h2>
+  <div class="fair-text">
+    <p>The loan data has no gender or age, so we cannot measure bias in this model. To study the question we trained a separate model on
+      {{ "{:,}".format(fairness.people) }} credit card customers in Taiwan, where both are recorded.</p>
+    <p>With gender, age and marital status as inputs, the least approved age group was approved {{ percent(before.by_age.approval_ratio) }} as often as the most approved one.
       Without them it was {{ percent(after.by_age.approval_ratio) }}, and the model was almost as good.</p>
     <p>Leaving those answers out does not remove the bias. The other columns can still partly guess who is under 30 (ROC-AUC {{ "%.2f"|format(fairness.proxy_check_roc_auc.guess_under_30) }}).</p>
   </div>
 </section>
 
-<section class="wrap split">
+<section class="wide limits">
   <h2>What it cannot do</h2>
-  <ul class="prose">
-    <li><strong>It only learned from loans that were granted.</strong> It has never seen what happened to people who were turned away.</li>
-    <li><strong>It is not about India.</strong> The loans are American, from 2007 to 2013, and use the US FICO score.</li>
-    <li><strong>The reasons describe the model, not the world.</strong> Changing one answer changes the score. It may not change the real risk.</li>
-    <li><strong>It is not for real decisions.</strong></li>
-  </ul>
+  <dl>
+    <div><dt>It only learned from loans that were granted.</dt><dd>It has never seen what happened to people who were turned away.</dd></div>
+    <div><dt>It is not about India.</dt><dd>The loans are American, from 2007 to 2013, and use the US FICO score.</dd></div>
+    <div><dt>The reasons describe the model, not the world.</dt><dd>Changing one answer changes the score. It may not change the real risk.</dd></div>
+    <div><dt>It is not for real decisions.</dt><dd>It is a research demo, built to show how a model like this can explain itself.</dd></div>
+  </dl>
 </section>
 {% endblock %}

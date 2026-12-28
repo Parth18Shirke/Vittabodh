@@ -2,11 +2,13 @@
 {% block title %}Admin | VittaBodha{% endblock %}
 {% block scripts %}<script defer src="/static/js/chart.umd.js"></script><script type="module" src="/static/js/admin.js"></script>{% endblock %}
 {% block content %}
-<section class="wrap" data-private hidden>
-  <h1>How the model is being used</h1>
-  <p class="lead">Totals over the latest 1,000 assessments. No answers, names or emails are shown here.</p>
-  <p id="status" role="status">Loading the totals.</p>
-  <div id="stats" class="split even" hidden>
+<p class="waiting" role="status">Opening the totals</p>
+<section class="wide" data-private hidden>
+  <div class="page-head">
+    <h1>How the model is being used</h1>
+    <p id="status" role="status">Loading the totals.</p>
+  </div>
+  <div id="stats" class="pair" hidden>
     <div class="panel">
       <h2>In use compared with the test</h2>
       <table>
@@ -18,8 +20,9 @@
     <div class="panel">
       <h2>Scores given</h2>
       <div class="chart histogram"><canvas id="histogram" role="img"></canvas></div>
-      <p class="help">Number of assessments by ELRS score. Above 50 is an approval.</p>
+      <p class="help">Number of loans by ELRS score. Above 50 is an approval.</p>
     </div>
   </div>
+  <p class="help">Totals over the latest 1,000 saved loans. No answers, names or emails are shown here.</p>
 </section>
 {% endblock %}

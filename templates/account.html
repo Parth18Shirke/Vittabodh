@@ -12,7 +12,8 @@
   </div>
 {% endmacro %}
 {% block content %}
-<section class="wrap reading" data-private hidden>
+<p class="waiting" role="status">Opening your account</p>
+<section class="wide settings" data-private hidden>
   <h1 id="account-title" tabindex="-1">Your account</h1>
   <p class="lead">Signed in as <strong id="who"></strong></p>
   <p class="note" id="again" role="alert" hidden><span></span> <button class="text-link">Sign in again</button></p>
@@ -32,9 +33,9 @@
   <div class="setting">
     <div>
       <h2>Delete your history</h2>
-      <p>Removes every loan you assessed from our database. Your account stays.</p>
+      <p>Removes every loan you saved from our database. Your account stays.</p>
     </div>
-    {{ deletion("delete-history", "Delete history", "Delete every saved assessment? This cannot be undone.", "Yes, delete them", "Keep them") }}
+    {{ deletion("delete-history", "Delete history", "Delete every saved loan? This cannot be undone.", "Yes, delete them", "Keep them") }}
   </div>
   <div class="setting">
     <div>

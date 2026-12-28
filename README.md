@@ -4,7 +4,7 @@ A web app that estimates the risk that a loan goes unpaid, makes a decision, and
 
 > Research demo, not credit advice. Do not use it for a real lending decision.
 
-![A result page: the decision, the score chart and the reasons](results/app.png)
+![The form: sliders on the left, the decision and the five parts of the score on the right](results/app.png)
 
 ## How it works
 
@@ -23,6 +23,8 @@ flowchart LR
   cut-off. Each time the odds of default double, the score drops by 15 points. The points come from TreeSHAP and add up to the score.
 - **The model must follow common sense.** A better credit score, more income, less debt, a smaller loan or more years in the job can
   never raise the risk. Without that rule, the model turned random noise about job length into reasons.
+- **The answer follows the slider.** While a slider moves, the real model on the server scores the loan again, up to five times a second.
+  The tile with the biggest effect comes first, and an earlier score stays on the scale to compare with. Nothing is stored until Save is pressed.
 - **The language model only explains.** It gets the finished numbers, never a name or email. If it is slow, fails, or mentions a
   number it was not given, a fixed template is used instead. By default no language model is used at all.
 - **The server checks everything.** It verifies the Firebase token and a confirmed email on every private route, checks the admin
@@ -135,4 +137,4 @@ python -m pytest
 - Ariza-Garzón, Sanz-Guerrero, Arroyo Gallardo and Lending Club, [Lending Club loan dataset for granting models](https://doi.org/10.5281/zenodo.11295916), CC BY 4.0.
 - I-Cheng Yeh, [Default of Credit Card Clients](https://doi.org/10.24432/C55S3H), UCI Machine Learning Repository, CC BY 4.0.
 
-Both datasets were cleaned and changed for this project. The fonts (Inter and Space Grotesk) use the SIL Open Font License, and Chart.js uses the MIT license.
+Both datasets were cleaned and changed for this project. The font (Anek Latin, by Ek Type) uses the SIL Open Font License, and Chart.js uses the MIT license.

@@ -2,8 +2,8 @@
 import io
 from datetime import date
 
-from reportlab.graphics.shapes import Drawing, Line, Rect, String
-from reportlab.lib.colors import HexColor
+from reportlab.graphics.shapes import Circle, Drawing, Line, Rect, String
+from reportlab.lib.colors import HexColor, white
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
@@ -14,8 +14,8 @@ from form import FIELDS
 from scoring import shown_value
 
 NOTICE = "Research demo, not credit advice. Trained on US loans from 2007 to 2013. Do not use it for a real decision."
-INK, MUTED, LINE, VIOLET = HexColor("#1A1F3A"), HexColor("#5B5F7A"), HexColor("#D9DAE6"), HexColor("#5B3FE0")
-HELPED, HURT = HexColor("#2A78D6"), HexColor("#D24B4B")
+INK, MUTED, LINE, MARK = HexColor("#0A2024"), HexColor("#4A666B"), HexColor("#D5E1E2"), HexColor("#FFB21A")
+HELPED, HURT = HexColor("#00646F"), HexColor("#B9331A")  # the same teal and red as the app
 WIDTH = A4[0] - 40 * mm - 12  # the page frame keeps 6 points free on each side
 
 BODY = ParagraphStyle("body", fontName="Helvetica", fontSize=9.5, leading=14, textColor=INK, spaceAfter=5)
@@ -26,10 +26,12 @@ HEADING = ParagraphStyle("heading", BODY, fontName="Helvetica-Bold", fontSize=11
 
 def scale(total):
     """The score on a 0 to 100 line with the cut-off in the middle."""
-    drawing, x = Drawing(WIDTH, 36), max(WIDTH * total / 100, 6)  # a score of 0 still shows a dot
+    drawing, middle, x = Drawing(WIDTH, 36), WIDTH / 2, min(max(WIDTH * total / 100, 6), WIDTH - 6)  # 0 and 100 stay on the page
+    colour = HELPED if total > 50 else HURT
     drawing.add(Rect(0, 14, WIDTH, 7, fillColor=LINE, strokeColor=None, rx=3, ry=3))
-    drawing.add(Rect(0, 14, x, 7, fillColor=VIOLET, strokeColor=None, rx=3, ry=3))
-    drawing.add(Line(WIDTH / 2, 10, WIDTH / 2, 26, strokeColor=INK, strokeWidth=1.2))
+    drawing.add(Rect(min(x, middle), 14, abs(x - middle), 7, fillColor=colour, strokeColor=None))
+    drawing.add(Line(middle, 10, middle, 25, strokeColor=MARK, strokeWidth=2.4))
+    drawing.add(Circle(x, 17.5, 6, fillColor=colour, strokeColor=white, strokeWidth=1.5))
     for position, text, anchor in ((0, "0", "start"), (WIDTH / 2, "50 = cut-off", "middle"), (WIDTH, "100 = safest", "end")):
         drawing.add(String(position, 0, text, fontName="Helvetica", fontSize=8, fillColor=MUTED, textAnchor=anchor))
     return drawing

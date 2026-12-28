@@ -76,7 +76,7 @@ function deletion(id, path, done) {
 }
 
 deletion("delete-history", "/api/history", ({ deleted }, message) => {
-  message.textContent = deleted === 0 ? "There was nothing to delete." : `Deleted ${deleted} ${deleted === 1 ? "assessment" : "assessments"}.`;
+  message.textContent = deleted === 0 ? "There was nothing to delete." : `Deleted ${deleted} ${deleted === 1 ? "loan" : "loans"}.`;
 });
 deletion("delete-account", "/api/account", async () => {
   sessionStorage.clear();

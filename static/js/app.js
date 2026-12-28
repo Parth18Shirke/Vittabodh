@@ -31,6 +31,7 @@ export async function openPrivatePage() {
     location.replace(`/login?next=${encodeURIComponent(location.pathname)}`);
     return new Promise(() => {}); // stop here while the browser moves on
   }
+  document.querySelector(".waiting").remove();
   document.querySelector("[data-private]").hidden = false;
 }
 

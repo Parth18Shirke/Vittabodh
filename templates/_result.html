@@ -1,0 +1,22 @@
+{# The decision, the 0 to 100 scale and the five tiles. Used by the home page examples and by a real loan.
+   The first answer is already here, so nothing jumps while the page loads. ui.js fills in the rest and every later answer. #}
+<section class="verdict {{ start.decision }}" id="verdict">
+  <div class="verdict-top">
+    <div><h2 id="decision">{{ start.decision|capitalize }}</h2><p id="risk">The model sees a {{ "%.1f%%"|format(start.risk * 100) }} risk of default. It declines loans from {{ "%.1f%%"|format(start.threshold * 100) }}.</p></div>
+    <p class="score"><strong id="total">{{ "%.1f"|format(start.elrs.total) }}</strong><span>ELRS score out of 100</span></p>
+  </div>
+  <div class="scale" aria-hidden="true">
+    <p class="ends"><span>0 risky</span><span>Cut-off 50</span><span>100 safe</span></p>
+    <div class="track"><i class="fill"></i><i class="cut"></i><i class="was" id="was" hidden></i><i class="dot"></i></div>
+    <p class="marks"><span class="here">This loan</span><span class="was-label" id="was-label" hidden></span></p>
+  </div>
+</section>
+<div id="warnings"></div>
+<section class="why">
+  <h2 id="why">An average borrower scores <b>{{ "%.1f"|format(start.elrs.start) }}</b>. These answers made it <b>{{ "%.1f"|format(start.elrs.total) }}</b>.</h2>
+  <ol class="tiles" id="tiles"></ol>
+  <details id="sum"><summary>Show the exact sum</summary>
+    <table><thead><tr><th scope="col">Part</th><th scope="col" class="number">Points</th></tr></thead><tbody></tbody></table>
+    <p class="help" id="capped" hidden>The score is limited to the range 0 to 100, so the parts add up to more or less than the total.</p>
+  </details>
+</section>

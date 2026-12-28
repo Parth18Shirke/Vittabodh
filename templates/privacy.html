@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Privacy | VittaBodha{% endblock %}
 {% block content %}
-<article class="wrap reading">
+<article class="wide reading">
   <h1>What we keep about you</h1>
-  <p class="lead">Your sign-in details and the loans you assess. You can delete both yourself at any time.</p>
-  <p class="note">This is a research demo. Please use made-up numbers, not your real finances.</p>
+  <p class="lead">Your sign-in details and the loans you save. You can delete both yourself at any time.</p>
+  <p class="note"><svg class="icon" aria-hidden="true"><use href="#i-note"></use></svg><span>This is a research demo. Please use made-up numbers, not your real finances.</span></p>
 
   <h2>What is stored</h2>
-  <div class="scroll">
+  <div class="scroll" tabindex="0" role="region" aria-label="What is stored">
     <table>
       <thead><tr><th scope="col">What</th><th scope="col">Where</th><th scope="col">Until when</th></tr></thead>
       <tbody>
         <tr><th scope="row">Your email address, and your name and photo if you use Google</th><td>Google Firebase, which runs the sign-in on computers in the United States</td><td>You delete your account. Google may need up to 180 days to clear its backups.</td></tr>
         <tr><th scope="row">Your internet address and browser type when you sign in</th><td>Google Firebase, to stop misuse</td><td>A few weeks, says Google</td></tr>
-        <tr><th scope="row">Each loan you assess: your seven answers, the risk, the decision, the score and the time</th><td>Our database, also run by Google</td><td>You delete your history or account</td></tr>
+        <tr><th scope="row">Each loan you save: your seven answers, the risk, the decision, the score and the time</th><td>Our database, also run by Google</td><td>You delete your history or account</td></tr>
         <tr><th scope="row">If you turn on fingerprint sign-in: a public key, when it was made and how often it was used</th><td>Our database</td><td>You turn it off or delete your account</td></tr>
       </tbody>
     </table>
@@ -24,6 +24,7 @@
     <li><strong>Your fingerprint, face or PIN.</strong> They stay on your device. The public key can only check that your device said yes.</li>
     <li><strong>Your password.</strong> It goes straight from your browser to Firebase.</li>
     <li><strong>Explanations and PDF reports.</strong> They are made when you ask and are not saved by this app.</li>
+    <li><strong>Loans you only try out.</strong> The answer is worked out on our server and then forgotten, unless you press Save.</li>
   </ul>
 
   <h2>Who can see your answers</h2>
@@ -39,7 +40,8 @@
   </p>
 
   <h2>Cookies</h2>
-  <p>This app sets no cookies and does not track you. Your browser remembers that you are signed in until you sign out.
+  <p>This app sets no cookies and does not track you. Your browser remembers that you are signed in until you sign out,
+    and whether you chose light or dark.
     Every page loads the sign-in code from Google, so Google can see your internet address. If you choose Google sign-in, Google's own window may set cookies.</p>
 
   <h2>How to delete it</h2>
@@ -47,7 +49,7 @@
   <p>If that does not work, or you have a question, <a href="https://github.com/Parth18Shirke/Vittabodh/issues">write to us on GitHub</a>.
     That page is public, so leave out private details.</p>
 
-  <p class="help last">Last changed on 27 December 2026. Written by the developer, not by a lawyer.
+  <p class="help last">Last changed on 28 December 2026. Written by the developer, not by a lawyer.
     Google's part is described on its <a href="https://firebase.google.com/support/privacy">Firebase privacy page</a>.</p>
 </article>
 {% endblock %}

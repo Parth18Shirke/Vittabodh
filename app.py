@@ -3,11 +3,13 @@
 Pages are empty shells anyone may load. Everything private is under /api/ and needs a Firebase token with a confirmed
 email, which is checked here for every such request, so a new route cannot forget it. Run with: python app.py
 """
+import itertools
 import json
 import logging
 import math
 import os
 import time
+from functools import lru_cache
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -23,7 +25,7 @@ import passkeys
 import report
 import scoring
 import store
-from form import FIELDS, validate
+from form import FIELDS, PHRASES, validate
 
 load_dotenv()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -31,10 +33,11 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 HERE = Path(__file__).parent
 METRICS = json.loads((HERE / "results" / "metrics.json").read_text())
 FAIRNESS = json.loads((HERE / "results" / "fairness.json").read_text())
-EXAMPLE = {  # a made-up person for the home page. The score shown next to it is the model's real answer.
+EXAMPLE = {  # a made-up person, shown on the home page and at the start of the form. The score beside it is the model's real answer.
     "loan_amount": 12000, "purpose": "debt_consolidation", "annual_income": 60000, "debt_to_income": 17,
     "credit_score": 720, "years_in_job": 5, "home_ownership": "RENT",
 }
+SWITCHES = {"loan_amount": 28000, "annual_income": 110000, "credit_score": 660}  # answers a visitor can change on the home page
 RECENT = 600  # seconds. Deleting the account or adding a key needs a sign-in this fresh, in case a computer was left open.
 MESSAGES = {
     400: "We could not read that request. Please reload the page and try again.",
@@ -89,9 +92,17 @@ def shared():
     return {"firebase": {"apiKey": env("API_KEY"), "authDomain": env("AUTH_DOMAIN"), "projectId": env("PROJECT_ID"), "appId": env("APP_ID")}}
 
 
+@lru_cache
+def examples():
+    """The example and every mix of its switches, scored once. The home page needs no sign-in, so it cannot ask for a score."""
+    mixes = itertools.product(*[(EXAMPLE[name], other) for name, other in SWITCHES.items()])
+    applications = [EXAMPLE | dict(zip(SWITCHES, mix)) for mix in mixes]
+    return [{"application": a, "result": scoring.score(a)} for a in applications]
+
+
 @app.get("/")
 def home():
-    return render_template("home.html", applicant=EXAMPLE, example=scoring.score(EXAMPLE), metrics=METRICS, fairness=FAIRNESS)
+    return render_template("home.html", examples=examples(), phrases=PHRASES, metrics=METRICS, fairness=FAIRNESS)
 
 
 @app.get("/login")
@@ -101,12 +112,12 @@ def login():
 
 @app.get("/apply")
 def apply():
-    return render_template("apply.html", fields=FIELDS)
+    return render_template("apply.html", fields=FIELDS, example=examples()[0], phrases=PHRASES)
 
 
 @app.get("/history")
 def history():
-    return render_template("history.html", purposes=next(f["options"] for f in FIELDS if f["name"] == "purpose"))
+    return render_template("history.html", phrases=PHRASES)
 
 
 @app.get("/admin")
@@ -154,12 +165,18 @@ def read_application():
     return application
 
 
+def only_looking():
+    return request.args.get("save") == "0"
+
+
 @app.post("/api/assess")
+@limiter.limit("300 per minute")  # the page asks again while a slider moves, and one answer takes about 25 ms
+@limiter.limit("60 per minute", exempt_when=only_looking)
 def assess():
     application = read_application()
     result = scoring.score(application)
     saved = False
-    if request.args.get("save") != "0":
+    if not only_looking():
         try:
             store.save(g.user["uid"], application, result)
             saved = True
@@ -169,7 +186,7 @@ def assess():
 
 
 @app.post("/api/explanation")
-@limiter.limit("10 per minute")
+@limiter.limit("30 per minute")
 def explanation():
     return explain.explain(scoring.score(read_application()))
 

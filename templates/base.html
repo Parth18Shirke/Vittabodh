@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0B0E1F">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#EDF3F3">
   <title>{% block title %}VittaBodha{% endblock %}</title>
   <meta name="description" content="VittaBodha estimates the risk that a loan goes unpaid and shows every reason behind the answer.">
+  <script src="/static/js/theme.js"></script>
   <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
-  <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/style.css">
   <script id="firebase-config" type="application/json">{{ firebase|tojson }}</script>
   {% block scripts %}{% endblock %}
@@ -16,20 +17,32 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <svg hidden>
-    <symbol id="i-approve" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.5 3 3 6-6.5"/></symbol>
-    <symbol id="i-decline" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8.5 8.5 7 7m0-7-7 7"/></symbol>
+    <symbol id="i-approve" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+    <symbol id="i-decline" viewBox="0 0 24 24"><path d="m6.500 6.500 11 11m0-11-11 11"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
+    <symbol id="i-level" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.500M12 7.300v.4"/></symbol>
     <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M3.500 15.500V12a8.500 8.500 0 0 1 14.300-6.200M20 9.200c.3.900.5 1.800.5 2.800 0 2-.1 4-.4 5.800M7 19.200c.3-2.200.4-4.600.4-7.200a4.600 4.600 0 0 1 9.200 0c0 3-.2 6-.8 8.800M12 12c0 3.400-.2 6.600-.9 9.500"/></symbol>
-    <symbol id="i-note" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.300v.4"/></symbol>
+    <symbol id="i-apply" viewBox="0 0 24 24"><path d="M4 7.500h8m6 0h2M4 16.500h2m6 0h8"/><circle cx="15" cy="7.500" r="2.800"/><circle cx="9" cy="16.500" r="2.800"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol>
+    <symbol id="i-admin" viewBox="0 0 24 24"><path d="M5 19v-6m7 6V5m7 14v-9"/></symbol>
+    <symbol id="i-account" viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4.500 20a7.500 7.500 0 0 1 15 0"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.200A8.300 8.300 0 0 1 9.800 4a8.300 8.300 0 1 0 10.200 10.200z"/></symbol>
   </svg>
-  <header class="nav">
-    <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="30" height="30">VittaBodha</a>
-    <nav aria-label="Main">
+  <header class="top">
+    <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="34" height="34">VittaBodha</a>
+    <nav class="tabs" aria-label="Main">
       {% for path, name, when in [("/apply", "Assess", "in"), ("/history", "History", "in"), ("/admin", "Admin", "admin"), ("/account", "Account", "in")] %}
-      <a href="{{ path }}" data-when="{{ when }}" hidden {% if request.path == path %}aria-current="page"{% endif %}>{{ name }}{% if path == "/apply" %}<span class="wide-only">&nbsp;a loan</span>{% endif %}</a>
+      <a href="{{ path }}" data-when="{{ when }}" hidden {% if request.path == path %}aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-{{ path[1:] }}"></use></svg>{{ name }}</a>
       {% endfor %}
+    </nav>
+    <div class="top-end">
+      <button class="round" id="theme" aria-label="Switch the theme"><svg class="icon sun" aria-hidden="true"><use href="#i-sun"></use></svg><svg class="icon moon" aria-hidden="true"><use href="#i-moon"></use></svg></button>
       <button class="button quiet small" id="sign-out" data-when="in" hidden>Sign out</button>
       <a class="button small" href="/login" data-when="out" hidden>Sign in</a>
-    </nav>
+    </div>
   </header>
   <main id="main">{% block content %}{% endblock %}</main>
   <footer class="footer">

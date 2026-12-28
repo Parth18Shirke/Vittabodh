@@ -1,6 +1,7 @@
 """The web app: who may call what, what is accepted, and that it says exactly what the model says."""
 import io
 import json
+import math
 import re
 import time
 
@@ -13,6 +14,7 @@ import auth
 import explain
 import scoring
 import store
+from form import FIELDS, PHRASES, validate
 from tests.fakes import FakeFirestore
 from tests.test_scoring import TYPICAL
 
@@ -303,9 +305,20 @@ def test_the_pdf_report_checks_its_input(client):
 # --- limits, pages and headers ---
 
 def test_one_person_cannot_flood_the_language_model(client):
-    codes = [call(client, "POST", "/api/explanation", TYPICAL).status_code for _ in range(11)]
-    assert codes == [200] * 10 + [429]
+    codes = [call(client, "POST", "/api/explanation", TYPICAL).status_code for _ in range(31)]
+    assert codes == [200] * 30 + [429]
     assert call(client, "POST", "/api/explanation", TYPICAL, token="ben-token").status_code == 200
+
+
+def test_moving_a_slider_is_not_blocked_but_saving_stays_limited(client, monkeypatch):
+    monkeypatch.setattr(scoring, "score", lambda application, result=scoring.score(TYPICAL): result)
+    live = [call(client, "POST", "/api/assess?save=0", TYPICAL).status_code for _ in range(100)]
+    assert set(live) == {200}
+    saved = [call(client, "POST", "/api/assess", TYPICAL).status_code for _ in range(61)]
+    assert saved == [200] * 60 + [429]
+    assert call(client, "POST", "/api/assess?save=0", TYPICAL).status_code == 200
+    rest = [call(client, "POST", "/api/assess?save=0", TYPICAL).status_code for _ in range(300)]
+    assert rest[-1] == 429
 
 
 @pytest.mark.parametrize("path", ["/", "/login", "/apply", "/history", "/admin", "/account", "/privacy"])
@@ -347,10 +360,56 @@ def test_a_missing_page_is_friendly(client):
     assert "VittaBodha" in reply.text
 
 
+def page_data(page, name):
+    return json.loads(page.split(f'<script id="{name}" type="application/json">')[1].split("</script>")[0])
+
+
 def test_pages_keep_the_order_the_model_code_uses(client):
-    example = client.get("/").text.split('<script id="example" type="application/json">')[1].split("</script>")[0]
-    assert list(json.loads(example)["elrs"]["pillars"]) == list(scoring.PILLARS)
+    first = page_data(client.get("/").text, "examples")[0]["result"]
+    assert list(first["elrs"]["pillars"]) == list(scoring.PILLARS)
     assert list(call(client, "POST", "/api/assess", TYPICAL).json["result"]["elrs"]["pillars"]) == list(scoring.PILLARS)
+
+
+def test_every_example_on_the_home_page_is_what_the_model_really_says(client):
+    page = client.get("/").text
+    examples = page_data(page, "examples")
+    for example in examples:
+        assert validate(example["application"]) == (example["application"], {})
+        assert example["result"] == scoring.score(example["application"])
+    assert {e["result"]["decision"] for e in examples} == {"approve", "decline"}
+    # each answer a visitor can switch must lead to an example that exists
+    known = [e["application"] for e in examples]
+    choices = {name: {a[name] for a in known} for name in known[0]}
+    assert len(known) == math.prod(len(values) for values in choices.values())
+
+
+def test_the_form_starts_with_a_loan_the_server_accepts(client):
+    page = client.get("/apply").text
+    example = page_data(page, "example")
+    assert validate(example["application"])[1] == {}
+    assert example["result"] == scoring.score(example["application"])
+    assert "example" in page.lower()
+
+
+def test_sliders_stay_inside_what_the_server_accepts(client):
+    page = client.get("/apply").text
+    for field in FIELDS:
+        if "options" in field:
+            continue
+        low, high, step = field["slider"]
+        assert field["min"] <= low < high <= field["max"] and step > 0
+        assert f'min="{low}" max="{high}" step="{step}"' in page
+
+
+def test_every_option_can_be_said_in_the_sentence():
+    assert {name: list(words) for name, words in PHRASES.items()} == {f["name"]: list(f["options"]) for f in FIELDS if "options" in f}
+
+
+def test_the_theme_is_set_before_the_page_is_drawn(client):
+    """A deferred script would flash the light page at people who chose the dark one."""
+    head = client.get("/").text.split("</head>")[0]
+    assert '<script src="/static/js/theme.js"></script>' in head
+    assert "light or dark" in client.get("/privacy").text
 
 
 @pytest.mark.parametrize("path", ["/", "/login", "/apply", "/history", "/admin", "/account", "/privacy"])
