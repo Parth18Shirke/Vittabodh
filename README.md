@@ -101,7 +101,8 @@ python app.py                     # after filling in the Firebase web config in 
 Then open http://localhost:5000. Two parts are optional:
 
 - **History, admin page, deleting data and fingerprint sign-in.** Create a service account key in Firebase (Project settings, Service accounts), keep the file outside
-  this folder, and put its path in `.env`. Create a Firestore database and paste in `firestore.rules`. Then run
+  this folder, and put its path in `.env`. Create a Firestore database in production
+  mode and check that its rules match `firestore.rules`. Then run
   `python auth.py admin you@example.com` to make yourself an admin, and sign in again.
   Fingerprint sign-in works at http://localhost:5000, not at 127.0.0.1. For another address, set `APP_ORIGIN` in `.env`.
 - **Language model.** Set `LLM_PROVIDER` to `ollama` (runs on your computer) or `hosted` (any service with an OpenAI-style chat

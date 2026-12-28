@@ -1,4 +1,5 @@
 """Privacy and sign-in: deleting your data, checking the email, and signing in with a fingerprint."""
+import os
 import time
 from types import SimpleNamespace
 
@@ -260,3 +261,10 @@ def test_the_app_sets_no_cookies_as_the_privacy_page_says(client):
 def test_people_can_find_the_privacy_page_before_they_type_anything(client):
     for path in ("/", "/login", "/apply"):
         assert 'href="/privacy"' in client.get(path).text
+
+
+def test_the_tests_cannot_reach_the_real_database():
+    assert not os.environ["FIREBASE_SERVICE_ACCOUNT_PATH"]
+    store.client.cache_clear()
+    with pytest.raises(store.Unavailable):
+        store.client()

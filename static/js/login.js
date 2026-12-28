@@ -88,7 +88,7 @@ $("fingerprint").addEventListener("click", () => attempt(async () => {
 }));
 
 $("opened").addEventListener("click", () => attempt(async () => {
-  if (!(await enter())) throw new Friendly("We cannot see it yet. Open the link in the email first, then try again.");
+  if (!(await enter())) throw new Friendly("We cannot see it yet. Open the link in the email and press the button on that page, then try again.");
 }));
 
 $("send-again").addEventListener("click", () => attempt(async () => {
